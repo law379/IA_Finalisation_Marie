@@ -13,6 +13,7 @@
 ## Fin de chaque travail (obligatoire)
 1. `TODO.md` : cocher ce qui est fini, noter la suite.
 2. `LEXIQUE.md` : ajouter ou corriger les lignes des éléments créés, déplacés ou renommés.
+3. Avant de donner la commande de fusion ou de pull : vérifier que tous les fichiers concernés sont à jour dans la pull request (`TODO.md`, `LEXIQUE.md`, `CLAUDE.md`, `README.md`, `requirements.txt`, tests). Le dire à l'utilisateur en une ligne.
 
 ## Communication
 - Répondre en français.
