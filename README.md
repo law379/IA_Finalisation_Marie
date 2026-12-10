@@ -22,6 +22,13 @@ py -m app.fenetre
 - « ↶ Annuler » (Ctrl+Z) et « ↷ Rétablir » (Ctrl+Y) : la mise en forme et la mise en page seulement. Le texte n'est jamais touché.
 - L'historique repart de zéro à chaque nouveau texte, à l'ouverture d'un `.msb` et avec « Annuler le travail ».
 
+## Multisélection
+
+- Ctrl + glisser la souris : ajoute un morceau (mot, phrase, paragraphe). Les morceaux restent surlignés.
+- Ctrl + clic sur un morceau choisi : l'enlève.
+- Clic simple ou Échap : tout désélectionner.
+- Chaque outil (police, paragraphe, rôle, listes) s'applique à tous les morceaux d'un coup. Un seul Ctrl+Z annule le tout.
+
 ## Licence
 
 PolyForm Noncommercial 1.0.0 (voir `LICENSE`).
