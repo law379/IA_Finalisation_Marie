@@ -1,21 +1,25 @@
-"""PAGE : groupe 4 — format, orientation, marges, aperçu.
+"""PAGE : groupes 4 et 5 — format, orientation, marges, en-tête, pied de page, aperçu.
 
 Les réglages de page valent pour tout le document.
 Le saut de page (« Nouvelle page ») est un réglage de paragraphe : voir `app/forme.py`.
+L'en-tête et le pied de page sont des textes de l'utilisateur, pas de Marie.
 """
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QMarginsF, QSizeF
-from PySide6.QtGui import QGuiApplication, QPageLayout, QPageSize
+from PySide6.QtCore import QMarginsF, QPointF, QRectF, QSizeF, Qt
+from PySide6.QtGui import QGuiApplication, QPageLayout, QPageSize, QPainter
 from PySide6.QtPrintSupport import QPrinter, QPrintPreviewDialog
 from PySide6.QtWidgets import (
     QButtonGroup,
+    QCheckBox,
     QComboBox,
     QDialog,
     QDialogButtonBox,
     QFormLayout,
+    QGroupBox,
     QHBoxLayout,
+    QLineEdit,
     QRadioButton,
     QVBoxLayout,
 )
@@ -31,6 +35,16 @@ FORMATS = {
 }
 MARGE_MAX = 10.0  # cm
 
+# clé : nom affiché
+POSITIONS_NUMERO = {
+    "aucun": "Aucun",
+    "bas_centre": "En bas au centre",
+    "bas_droite": "En bas à droite",
+    "haut_droite": "En haut à droite",
+}
+STYLES_NUMERO = {"simple": "1", "page": "Page 1", "total": "1 / 12"}
+TAILLE_ENTETE = 9  # pt
+
 
 @dataclass
 class MiseEnPage:
@@ -40,6 +54,11 @@ class MiseEnPage:
     bas: float = 2.5
     gauche: float = 2.5
     droite: float = 2.5
+    entete: str = ""
+    pied: str = ""
+    numero: str = "aucun"
+    style_numero: str = "simple"
+    rien_premiere_page: bool = False
 
     def resume(self):
         orientation = "paysage" if self.paysage else "portrait"
@@ -48,7 +67,50 @@ class MiseEnPage:
             texte_marges = f"marges {self.haut:g} cm"
         else:
             texte_marges = f"marges {self.haut:g} / {self.bas:g} / {self.gauche:g} / {self.droite:g} cm"
-        return f"Page : {self.format}, {orientation}, {texte_marges}".replace(".", ",")
+        texte = f"Page : {self.format}, {orientation}, {texte_marges}".replace(".", ",")
+        extras = []
+        if self.entete:
+            extras.append("en-tête")
+        if self.pied:
+            extras.append("pied de page")
+        if self.numero != "aucun":
+            extras.append("numéros " + POSITIONS_NUMERO[self.numero].lower())
+        if extras:
+            texte += " ; " + ", ".join(extras)
+        return texte
+
+
+def texte_numero(style, n, total):
+    if style == "simple":
+        return str(n)
+    if style == "page":
+        return f"Page {n}"
+    if style == "total":
+        return f"{n} / {total}"
+    raise ValueError(f"Style de numéro inconnu : {style}")
+
+
+def elements_de_page(mp, n, total):
+    """Textes à placer dans les marges de la page n : {(haut|bas, gauche|centre|droite): texte}."""
+    if mp.numero not in POSITIONS_NUMERO:
+        raise ValueError(f"Position de numéro inconnue : {mp.numero}")
+    if n == 1 and mp.rien_premiere_page:
+        return {}
+    places = {}
+    if mp.entete:
+        places[("haut", "centre")] = mp.entete
+    if mp.pied:
+        places[("bas", "centre")] = mp.pied
+    if mp.numero != "aucun":
+        cote, colonne = {"bas_centre": ("bas", "centre"), "bas_droite": ("bas", "droite"), "haut_droite": ("haut", "droite")}[
+            mp.numero
+        ]
+        numero = texte_numero(mp.style_numero, n, total)
+        if (cote, colonne) in places:  # pied de page et numéro au même endroit
+            places[(cote, colonne)] += "   —   " + numero
+        else:
+            places[(cote, colonne)] = numero
+    return places
 
 
 def mise_en_page_qt(mp):
@@ -70,18 +132,60 @@ def imprimante(mp):
     return p
 
 
-def imprimer(document, imp):
-    """Met le document en pages selon la mise en page de l'imprimante.
+def imprimer(document, imp, mp):
+    """Met le document en pages sur l'imprimante, avec en-tête, pied de page et numéros.
 
-    Sans ce réglage, Qt ajouterait ses propres marges de 2 cm et des numéros de page.
+    Les pages sont dessinées une par une : Qt n'ajoute ni ses marges de 2 cm ni ses numéros.
     """
     copie = document.clone()
     copie.setDocumentMargin(0)
     ecran = QGuiApplication.primaryScreen()
     dpi = ecran.logicalDotsPerInch() if ecran else 96
     zone = imp.pageLayout().paintRect(QPageLayout.Unit.Inch)
-    copie.setPageSize(QSizeF(zone.width() * dpi, zone.height() * dpi))
-    copie.print_(imp)
+    page_doc = QSizeF(zone.width() * dpi, zone.height() * dpi)
+    copie.setPageSize(page_doc)
+    total = copie.pageCount()
+
+    sx = imp.logicalDpiX() / dpi
+    sy = imp.logicalDpiY() / dpi
+    largeur = page_doc.width() * sx
+    hauteur = page_doc.height() * sy
+    marge_haut = mp.haut / 2.54 * imp.logicalDpiY()
+    marge_bas = mp.bas / 2.54 * imp.logicalDpiY()
+
+    peintre = QPainter()
+    if not peintre.begin(imp):
+        raise ValueError("Impossible de dessiner les pages.")
+    try:
+        police = peintre.font()
+        police.setPointSize(TAILLE_ENTETE)
+        for n in range(1, total + 1):
+            if n > 1:
+                imp.newPage()
+            # Le texte de la page n
+            peintre.save()
+            peintre.scale(sx, sy)
+            peintre.translate(QPointF(0, -(n - 1) * page_doc.height()))
+            copie.drawContents(peintre, QRectF(QPointF(0, (n - 1) * page_doc.height()), page_doc))
+            peintre.restore()
+            # En-tête, pied de page, numéro : au milieu des marges haute et basse
+            peintre.save()
+            peintre.setFont(police)
+            for (cote, colonne), texte in elements_de_page(mp, n, total).items():
+                if cote == "haut":
+                    cadre = QRectF(0, -marge_haut, largeur, marge_haut)
+                else:
+                    cadre = QRectF(0, hauteur, largeur, marge_bas)
+                alignement = {
+                    "gauche": Qt.AlignmentFlag.AlignLeft,
+                    "centre": Qt.AlignmentFlag.AlignHCenter,
+                    "droite": Qt.AlignmentFlag.AlignRight,
+                }[colonne]
+                peintre.drawText(cadre, int(alignement | Qt.AlignmentFlag.AlignVCenter), texte)
+            peintre.restore()
+    finally:
+        peintre.end()
+    return total
 
 
 def montrer_apercu(parent, document, mp):
@@ -90,12 +194,12 @@ def montrer_apercu(parent, document, mp):
     imp = imprimante(mp)
     dialogue = QPrintPreviewDialog(imp, parent)
     dialogue.setWindowTitle("Aperçu")
-    dialogue.paintRequested.connect(lambda p: imprimer(document, p))
+    dialogue.paintRequested.connect(lambda p: imprimer(document, p, mp))
     dialogue.exec()
 
 
 class DialogueMiseEnPage(QDialog):
-    """Fenêtre « Mise en page » : format, orientation, marges."""
+    """Fenêtre « Mise en page » : format, orientation, marges, en-tête et pied de page."""
 
     def __init__(self, parent, mp):
         super().__init__(parent)
@@ -125,6 +229,30 @@ class DialogueMiseEnPage(QDialog):
             self.marges[cle] = champ
             formulaire.addRow(nom, champ)
 
+        # En-tête et pied de page
+        self.entete = QLineEdit(mp.entete)
+        self.entete.setPlaceholderText("Vide : pas d'en-tête")
+        self.pied = QLineEdit(mp.pied)
+        self.pied.setPlaceholderText("Vide : pas de pied de page")
+        self.choix_numero = QComboBox()
+        for cle, nom in POSITIONS_NUMERO.items():
+            self.choix_numero.addItem(nom, cle)
+        self.choix_numero.setCurrentIndex(self.choix_numero.findData(mp.numero))
+        self.choix_style = QComboBox()
+        for cle, nom in STYLES_NUMERO.items():
+            self.choix_style.addItem(nom, cle)
+        self.choix_style.setCurrentIndex(self.choix_style.findData(mp.style_numero))
+        self.rien_premiere = QCheckBox("Pas d'en-tête, de pied ni de numéro sur la première page")
+        self.rien_premiere.setChecked(mp.rien_premiere_page)
+
+        cadre = QGroupBox("En-tête et pied de page")
+        f2 = QFormLayout(cadre)
+        f2.addRow("En-tête", self.entete)
+        f2.addRow("Pied de page", self.pied)
+        f2.addRow("Numéro de page", self.choix_numero)
+        f2.addRow("Style du numéro", self.choix_style)
+        f2.addRow(self.rien_premiere)
+
         boutons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         boutons.button(QDialogButtonBox.StandardButton.Cancel).setText("Annuler")
         boutons.accepted.connect(self.accept)
@@ -132,11 +260,17 @@ class DialogueMiseEnPage(QDialog):
 
         plan = QVBoxLayout(self)
         plan.addLayout(formulaire)
+        plan.addWidget(cadre)
         plan.addWidget(boutons)
 
     def valeur(self):
         return MiseEnPage(
             format=self.choix_format.currentText(),
             paysage=self.paysage.isChecked(),
+            entete=self.entete.text(),
+            pied=self.pied.text(),
+            numero=self.choix_numero.currentData(),
+            style_numero=self.choix_style.currentData(),
+            rien_premiere_page=self.rien_premiere.isChecked(),
             **{cle: champ.value() for cle, champ in self.marges.items()},
         )

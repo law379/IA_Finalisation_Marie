@@ -2,6 +2,8 @@
 
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,7 +16,7 @@ from PySide6.QtPrintSupport import QPrinter
 from PySide6.QtWidgets import QApplication
 
 from app.fenetre import Fenetre
-from app.page import DialogueMiseEnPage, MiseEnPage, imprimer, mise_en_page_qt
+from app.page import DialogueMiseEnPage, MiseEnPage, elements_de_page, imprimante, imprimer, mise_en_page_qt
 
 TEXTE = "contenue\n[S0001]\nChapitre un\n\n[S0002]\nIl pleuvait.\n\n[S0003]\nChapitre deux\n"
 ORDRE = (
@@ -96,7 +98,7 @@ class TestPage(unittest.TestCase):
             imp.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
             imp.setOutputFileName(os.path.join(d, "apercu.pdf"))
             imp.setPageLayout(mise_en_page_qt(self.f.mise_en_page))
-            imprimer(self.f.zone.document(), imp)
+            imprimer(self.f.zone.document(), imp, self.f.mise_en_page)
             with open(os.path.join(d, "apercu.pdf"), "rb") as f:
                 contenu = f.read()
         self.assertEqual(len(re.findall(rb"/Type\s*/Page[^s]", contenu)), 2)
@@ -106,6 +108,54 @@ class TestPage(unittest.TestCase):
         self.f.annuler_travail()
         self.assertEqual(self.f.mise_en_page, MiseEnPage())
         self.assertFalse(self.f.bouton_apercu.isEnabled())
+
+    # ---------- En-tête et pied de page ----------
+
+    def test_rien_par_defaut(self):
+        self.assertEqual(elements_de_page(MiseEnPage(), 1, 3), {})
+
+    def test_elements(self):
+        mp = MiseEnPage(entete="Mon livre", pied="Brouillon", numero="bas_droite", style_numero="total")
+        self.assertEqual(
+            elements_de_page(mp, 2, 5),
+            {("haut", "centre"): "Mon livre", ("bas", "centre"): "Brouillon", ("bas", "droite"): "2 / 5"},
+        )
+
+    def test_numero_et_pied_au_meme_endroit(self):
+        mp = MiseEnPage(pied="Brouillon", numero="bas_centre", style_numero="page")
+        self.assertEqual(elements_de_page(mp, 3, 5), {("bas", "centre"): "Brouillon   —   Page 3"})
+
+    def test_rien_sur_la_premiere_page(self):
+        mp = MiseEnPage(entete="Mon livre", numero="bas_centre", rien_premiere_page=True)
+        self.assertEqual(elements_de_page(mp, 1, 2), {})
+        self.assertEqual(elements_de_page(mp, 2, 2), {("haut", "centre"): "Mon livre", ("bas", "centre"): "2"})
+
+    def test_dialogue_entete(self):
+        d = DialogueMiseEnPage(self.f, MiseEnPage())
+        d.entete.setText("Mon livre")
+        d.choix_numero.setCurrentIndex(d.choix_numero.findData("haut_droite"))
+        d.choix_style.setCurrentIndex(d.choix_style.findData("page"))
+        d.rien_premiere.setChecked(True)
+        mp = d.valeur()
+        self.assertEqual((mp.entete, mp.numero, mp.style_numero, mp.rien_premiere_page), ("Mon livre", "haut_droite", "page", True))
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "pdftotext absent")
+    def test_pdf_contient_entete_et_numeros(self):
+        self.aller(2)
+        self.f.action_nouvelle_page.trigger()
+        mp = MiseEnPage(entete="Mon livre", numero="bas_centre", style_numero="page", rien_premiere_page=True)
+        with tempfile.TemporaryDirectory() as d:
+            imp = imprimante(mp)
+            imp.setOutputFormat(imp.OutputFormat.PdfFormat)
+            imp.setOutputFileName(os.path.join(d, "a.pdf"))
+            self.assertEqual(imprimer(self.f.zone.document(), imp, mp), 2)
+            texte = subprocess.run(["pdftotext", os.path.join(d, "a.pdf"), "-"], capture_output=True, text=True).stdout
+        page1, page2 = texte.split("\f")[:2]
+        self.assertNotIn("Mon livre", page1)
+        self.assertIn("Chapitre un", page1)
+        self.assertIn("Mon livre", page2)
+        self.assertIn("Page 2", page2)
+        self.assertNotIn("Page 1", texte)
 
 
 if __name__ == "__main__":
