@@ -3,6 +3,7 @@
 Bouton Entrée : choisir le texte puis l'ordre.
 Bouton Sortie : choisir le dossier (rien n'est écrit pour l'instant).
 Bouton Annuler le travail : tout remettre à zéro, sans sauvegarder.
+Boutons Annuler / Rétablir (Ctrl+Z / Ctrl+Y) : la mise en forme seulement, jamais le texte.
 Boutons Enregistrer / Ouvrir : fichier de projet .msb (texte de Marie + tous les réglages).
 Boutons Mise en page et Aperçu : format, orientation, marges ; vraies pages.
 Liste Modèle : roman, CV, lettre, poème, journal ; règle page et paragraphes d'un coup.
@@ -17,7 +18,18 @@ import sys
 import tempfile
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QPainter, QPen, QTextCursor, QTextDocument, QTextFormat
+from PySide6.QtGui import (
+    QAction,
+    QActionGroup,
+    QColor,
+    QFont,
+    QKeySequence,
+    QPainter,
+    QPen,
+    QTextCursor,
+    QTextDocument,
+    QTextFormat,
+)
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -54,6 +66,7 @@ from app.forme import (
     lire_paragraphe,
 )
 from app.champs import ChampDecimal, ChampEntier
+from app.historique import Historique, etat, remettre
 from app.lecture import charger
 from app.modeles import MODELES, appliquer_modele, nom_modele
 from app.page import DialogueMiseEnPage, MiseEnPage, montrer_apercu
@@ -104,6 +117,7 @@ class Fenetre(QMainWindow):
         self.octets_texte = None  # fichiers de Marie, gardés tels quels pour le .msb
         self.octets_ordre = None
         self.chemin_projet = ""  # nom proposé par « Enregistrer » (modifiable)
+        self.historique = Historique()
 
         self.bouton_entree = QPushButton("Entrée")
         self.bouton_sortie = QPushButton("Sortie")
@@ -117,6 +131,21 @@ class Fenetre(QMainWindow):
         self.bouton_ouvrir = QPushButton("Ouvrir")
         self.bouton_ouvrir.setToolTip("Ouvrir un travail enregistré (.msb)")
         self.bouton_ouvrir.clicked.connect(self.ouvrir_projet)
+        self.action_annuler = QAction("↶ Annuler", self)
+        self.action_annuler.setShortcut(QKeySequence("Ctrl+Z"))
+        self.action_annuler.setToolTip("Annuler le dernier choix de mise en forme (Ctrl+Z)")
+        self.action_annuler.triggered.connect(self.annuler)
+        self.action_retablir = QAction("↷ Rétablir", self)
+        self.action_retablir.setShortcuts([QKeySequence("Ctrl+Y"), QKeySequence("Ctrl+Shift+Z")])
+        self.action_retablir.setToolTip("Rétablir le choix annulé (Ctrl+Y)")
+        self.action_retablir.triggered.connect(self.retablir)
+        for action in (self.action_annuler, self.action_retablir):
+            action.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
+            self.addAction(action)
+        self.bouton_annuler_pas = QToolButton()
+        self.bouton_annuler_pas.setDefaultAction(self.action_annuler)
+        self.bouton_retablir_pas = QToolButton()
+        self.bouton_retablir_pas.setDefaultAction(self.action_retablir)
         self.bouton_page = QPushButton("Mise en page")
         self.bouton_page.clicked.connect(self.regler_page)
         self.bouton_apercu = QPushButton("Aperçu")
@@ -154,6 +183,9 @@ class Fenetre(QMainWindow):
         boutons.addWidget(self.bouton_ouvrir)
         boutons.addWidget(self.bouton_enregistrer)
         boutons.addSpacing(20)
+        boutons.addWidget(self.bouton_annuler_pas)
+        boutons.addWidget(self.bouton_retablir_pas)
+        boutons.addSpacing(20)
         boutons.addWidget(self.bouton_page)
         boutons.addWidget(self.bouton_apercu)
         boutons.addWidget(self.choix_modele)
@@ -172,6 +204,7 @@ class Fenetre(QMainWindow):
         centre.setLayout(plan)
         self.setCentralWidget(centre)
         self.activer_barres(False)
+        self.maj_historique()
 
     def activer_barres(self, actif):
         self.barre_police.setEnabled(actif)
@@ -297,13 +330,16 @@ class Fenetre(QMainWindow):
         """Applique un réglage aux paragraphes entiers touchés par la sélection."""
         if not self.texte_charge or self.maj_barres:
             return
+        avant = self.etat_actuel()
         self.zone.textCursor().mergeBlockFormat(format_paragraphe_partiel(champ, valeur))
         self.zone.viewport().update()
+        self.retenir(avant)
 
     def appliquer_role(self, cle):
         """Donne un rôle aux paragraphes entiers touchés par la sélection."""
         if not self.texte_charge or self.maj_barres:
             return
+        avant = self.etat_actuel()
         doc = self.zone.document()
         curseur = self.zone.textCursor()
         premier = doc.findBlock(curseur.selectionStart())
@@ -323,12 +359,14 @@ class Fenetre(QMainWindow):
             if bloc == dernier:
                 break
             bloc = bloc.next()
+        self.retenir(avant)
         self.montrer_forme()
 
     def changer_liste(self, cle, actif):
         """Met ou enlève puces / numéros sur les paragraphes entiers touchés par la sélection."""
         if not self.texte_charge or self.maj_barres:
             return
+        avant = self.etat_actuel()
         curseur = self.zone.textCursor()
         curseur.beginEditBlock()
         if actif:
@@ -336,6 +374,7 @@ class Fenetre(QMainWindow):
         else:
             retirer_liste(blocs_touches(curseur))
         curseur.endEditBlock()
+        self.retenir(avant)
         self.montrer_forme()
 
     # ---------- Mise à jour des barres ----------
@@ -370,11 +409,13 @@ class Fenetre(QMainWindow):
         """Applique un outil à la sélection, ou au paragraphe entier sans sélection."""
         if not self.texte_charge or self.maj_barres:
             return
+        avant = self.etat_actuel()
         curseur = self.zone.textCursor()
         if not curseur.hasSelection():
             curseur.movePosition(QTextCursor.MoveOperation.StartOfBlock)
             curseur.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
         curseur.mergeCharFormat(format_partiel(champ, valeur))
+        self.retenir(avant)
 
     # ---------- Entrée / affichage ----------
 
@@ -395,6 +436,7 @@ class Fenetre(QMainWindow):
     def afficher(self, texte, ordre):
         self.texte_charge = False
         self.activer_barres(False)
+        self.vider_historique()
         self.octets_texte = self.octets_ordre = None
         try:
             with open(texte, "rb") as f:
@@ -420,6 +462,7 @@ class Fenetre(QMainWindow):
         self.activer_barres(True)
         self.zone.moveCursor(QTextCursor.MoveOperation.Start)
         self.montrer_forme()
+        self.vider_historique()
 
     # ---------- Fichier de projet .msb ----------
 
@@ -489,6 +532,7 @@ class Fenetre(QMainWindow):
         self.zone.moveCursor(QTextCursor.MoveOperation.Start)
         self.zone.viewport().update()
         self.montrer_forme()
+        self.vider_historique()
 
     def choisir_sortie(self):
         dossier = QFileDialog.getExistingDirectory(self, "Choisir le dossier de sortie")
@@ -501,14 +545,18 @@ class Fenetre(QMainWindow):
     def regler_page(self):
         dialogue = DialogueMiseEnPage(self, self.mise_en_page)
         if dialogue.exec():
+            avant = self.etat_actuel()
             self.mise_en_page = dialogue.valeur()
             self.info_page.setText(self.mise_en_page.resume())
+            self.retenir(avant)
 
     def appliquer_modele(self, cle):
         """Applique un modèle à tout le document et à la page."""
         if not self.texte_charge or cle is None:
             return
+        avant = self.etat_actuel()
         self.mise_en_page = appliquer_modele(self.zone.document(), self.mise_en_page, cle)
+        self.retenir(avant)
         self.info_page.setText(self.mise_en_page.resume())
         self.zone.viewport().update()
         self.montrer_forme()
@@ -532,6 +580,46 @@ class Fenetre(QMainWindow):
         self.info_entree.setText("Entrée : aucun fichier choisi.")
         self.info_sortie.setText("Sortie : aucun dossier choisi.")
         self.zone.clear()
+        self.vider_historique()
+
+    # ---------- Annuler / Rétablir (mise en forme seulement) ----------
+
+    def etat_actuel(self):
+        return etat(self.zone.document(), self.mise_en_page)
+
+    def retenir(self, avant):
+        """Garde l'état d'avant un choix de mise en forme (rien si rien n'a changé)."""
+        self.historique.noter(avant, self.etat_actuel())
+        self.maj_historique()
+
+    def vider_historique(self):
+        self.historique.vider()
+        self.maj_historique()
+
+    def maj_historique(self):
+        self.action_annuler.setEnabled(self.texte_charge and self.historique.peut_annuler())
+        self.action_retablir.setEnabled(self.texte_charge and self.historique.peut_retablir())
+
+    def annuler(self):
+        if self.texte_charge:
+            self.remettre_etat(self.historique.annuler(self.etat_actuel()))
+
+    def retablir(self):
+        if self.texte_charge:
+            self.remettre_etat(self.historique.retablir(self.etat_actuel()))
+
+    def remettre_etat(self, cible):
+        if cible is None:
+            return
+        position = self.zone.textCursor().position()
+        self.mise_en_page = remettre(self.zone.document(), cible)
+        self.info_page.setText(self.mise_en_page.resume())
+        curseur = self.zone.textCursor()
+        curseur.setPosition(min(position, self.zone.document().characterCount() - 1))
+        self.zone.setTextCursor(curseur)
+        self.zone.viewport().update()
+        self.montrer_forme()
+        self.maj_historique()
 
 
 def remplir(document, paragraphes, police):
