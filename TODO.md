@@ -4,6 +4,7 @@
 - [ ] Ensuite : groupe 4 (Page), après accord.
 
 ## À faire
+- [ ] Plus tard : réglages des rôles personnalisables par l'utilisateur (police, taille, retrait, espaces avant/après, alignement…), selon ses goûts.
 - [ ] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
 
