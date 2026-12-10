@@ -36,6 +36,8 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Barre d'outils Police | `app/fenetre.py` | `creer_barre_police`, `changer`, `appliquer` |
 | FORME | Tests Police | `tests/test_forme.py` | Sans écran |
 | FORME | Liste de la mise en forme | `TODO.md` | Section « Mise en forme » |
+| SUIVI | Licence (PolyForm Noncommercial 1.0.0) | `LICENSE` | Texte officiel, non modifié |
+| SUIVI | Présentation du projet | `README.md` | But, lancement, licence |
 | SUIVI | Dépendances | `requirements.txt` | PySide6 |
 | ECART | Tests (exemples inventés) | `tests/test_lecture.py` | `py -m unittest discover -s tests` |
 
