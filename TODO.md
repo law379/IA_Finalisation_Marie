@@ -1,8 +1,11 @@
 # TODO
 
 ## En cours
-- [ ] Tester le groupe 1 (Police) chez l'utilisateur.
 - [ ] Ensuite : groupe 2 (Paragraphe), après accord.
+
+## À faire
+- [ ] Police sur une partie seulement (ex. un mot dans un paragraphe), sans toucher au texte.
+- [ ] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
 
 ## Étape 1 — lecture et contrôle (format : `LEXIQUE.md` → `FINAL`)
@@ -88,6 +91,7 @@
 - [ ] Liste ouverte : ajouter en cours de route les éléments utiles.
 
 ## Fait
+- [x] Groupe 1 (Police) testé chez l'utilisateur : tous les tests OK.
 - [x] Étape 1 testée chez l'utilisateur : ordre correct, écarts bien signalés.
 - [x] Bouton « Annuler le travail » (`app/fenetre.py`, `annuler_travail`).
 - [x] .gitignore
