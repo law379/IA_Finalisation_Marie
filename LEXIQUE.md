@@ -36,6 +36,10 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Groupe Paragraphe (données) | `app/forme.py` | `FormeParagraphe`, `format_paragraphe_partiel`, `format_paragraphe`, `lire_paragraphe` |
 | FENETRE | Champs numériques (virgule, flèches) | `app/champs.py` | `ChampEntier`, `ChampDecimal` |
 | FORME | Rôles du bloc (réglages de départ) | `app/roles.py` | `ROLES`, `format_bloc_role`, `format_texte_role`, `lire_role` |
+| FORME | Mise en page (format, orientation, marges) | `app/page.py` | `MiseEnPage`, `DialogueMiseEnPage`, `mise_en_page_qt` |
+| FORME | Aperçu des vraies pages | `app/page.py` | `montrer_apercu`, `imprimer` (sans marges ni numéros ajoutés par Qt) |
+| FORME | Saut de page (« Nouvelle page ») | `app/forme.py` / `app/fenetre.py` | champ `nouvelle_page` ; marque pointillée dans `ZoneTexte` |
+| FORME | Tests Page | `tests/test_page.py` | Sans écran |
 | FORME | Liste « Rôle » | `app/fenetre.py` | `choix_role`, `appliquer_role` |
 | FORME | Barre d'outils Paragraphe | `app/fenetre.py` | `creer_barre_paragraphe`, `changer_paragraphe` |
 | FORME | Barre d'outils Police | `app/fenetre.py` | `creer_barre_police`, `changer` (sélection ou paragraphe), `montrer_forme` |
