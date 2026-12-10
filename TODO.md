@@ -3,7 +3,8 @@
 ## En cours
 - [x] 7. Modèles : testé et fusionné.
 - [x] Sortie décidée : PDF + ODT + fichier de projet `.msb` (voir « Sortie »).
-- [ ] Ensuite : suivre l'ordre conseillé ci-dessous, un chantier par fil.
+- [x] 1. Fichier `.msb` : boutons « Enregistrer » / « Ouvrir » (`app/projet.py`). À tester chez l'utilisateur.
+- [ ] Ensuite : 2. Annuler / Rétablir, dans un nouveau fil.
 
 ## Ordre conseillé
 1. Fichier `.msb` : on ne perd plus le travail. C'est la base du reste.
@@ -17,7 +18,7 @@
 ## Sortie (mot-clé `SORTIE`)
 - [ ] PDF.
 - [ ] ODT (LibreOffice). Pas de .docx.
-- [ ] Fichier de projet `.msb` : garde le texte de Marie intact et tous les réglages, pour rouvrir le travail plus tard.
+- [x] Fichier de projet `.msb` : garde le texte de Marie intact et tous les réglages, pour rouvrir le travail plus tard.
 - [ ] Rattachés à la sortie : colonnes, césure, lignes seules en haut ou en bas de page.
 
 ## Idées à venir

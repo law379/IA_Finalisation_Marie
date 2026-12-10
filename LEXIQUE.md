@@ -30,7 +30,10 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | ENTREE | Tout lire et contrôler | `app/lecture.py` | `charger` → (paragraphes, erreurs) |
 | FENETRE | Fenêtre, boutons Entrée / Sortie | `app/fenetre.py` | Lancer : `py -m app.fenetre` |
 | SORTIE | Choix du dossier seulement | `app/fenetre.py` | `choisir_sortie`, rien n'est écrit |
-| SORTIE | Formats décidés (PDF, ODT, `.msb`) | `TODO.md` | Section « Sortie », pas encore codé |
+| SORTIE | Formats décidés (PDF, ODT, `.msb`) | `TODO.md` | Section « Sortie » ; PDF et ODT pas encore codés |
+| SORTIE | Fichier de projet `.msb` | `app/projet.py` | `enregistrer`, `ouvrir`, `decrire_document`, `restaurer_document`, `ErreurProjet` ; archive : `texte.txt` + `order.json` (octet par octet) + `reglages.json` |
+| FENETRE | Boutons « Enregistrer » / « Ouvrir » (.msb) | `app/fenetre.py` | `enregistrer_projet`, `ouvrir_projet`, `charger_projet` (essai sur une copie, rien ne change si erreur) ; `remplir` met le texte ; `chemin_projet` = nom proposé (le .msb en cours, sinon nom du fichier de Marie en .msb) |
+| SORTIE | Tests `.msb` | `tests/test_projet.py` | Aller-retour identique, fichiers abîmés refusés |
 | SUIVI | Idées à venir et ordre des chantiers | `TODO.md` | Sections « Idées à venir » et « Ordre conseillé » |
 | FENETRE | Bouton « Annuler le travail » | `app/fenetre.py` | `annuler_travail`, remet tout à zéro, rien n'est sauvegardé |
 | FENETRE | Dossier du code | `app/` | Code de l'application |
