@@ -54,7 +54,8 @@ class TestSommaire(unittest.TestCase):
     def aller(self, n):
         self.f.zone.setTextCursor(QTextCursor(self.f.zone.document().findBlockByNumber(n)))
 
-    def pages(self, mp):
+    def pages(self, mp, lire=True):
+        """Imprime en PDF. Avec lire=True, extrait le texte de chaque page (pdftotext)."""
         with tempfile.TemporaryDirectory() as d:
             imp = imprimante(mp)
             imp.setOutputFormat(imp.OutputFormat.PdfFormat)
@@ -67,7 +68,7 @@ class TestSommaire(unittest.TestCase):
                     text=True,
                 ).stdout
                 for n in range(1, total + 1)
-            ]
+            ] if lire else []
         return total, pages
 
     def test_entrees(self):
@@ -77,12 +78,11 @@ class TestSommaire(unittest.TestCase):
 
     def test_le_document_de_travail_ne_change_pas(self):
         avant = self.f.zone.document().toPlainText()
-        self.pages(MiseEnPage(sommaire="debut"))
+        self.pages(MiseEnPage(sommaire="debut"), lire=False)
         self.assertEqual(self.f.zone.document().toPlainText(), avant)
 
-    @unittest.skipUnless(shutil.which("pdftotext"), "pdftotext absent")
     def test_sans_table(self):
-        total, _ = self.pages(MiseEnPage())
+        total, _ = self.pages(MiseEnPage(), lire=False)
         self.assertEqual(total, 3)
 
     @unittest.skipUnless(shutil.which("pdftotext"), "pdftotext absent")
