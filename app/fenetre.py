@@ -3,6 +3,7 @@
 Bouton Entrée : choisir le texte puis l'ordre.
 Bouton Sortie : choisir le dossier (rien n'est écrit pour l'instant).
 Bouton Annuler le travail : tout remettre à zéro, sans sauvegarder.
+Boutons Enregistrer / Ouvrir : fichier de projet .msb (texte de Marie + tous les réglages).
 Boutons Mise en page et Aperçu : format, orientation, marges ; vraies pages.
 Liste Modèle : roman, CV, lettre, poème, journal ; règle page et paragraphes d'un coup.
 Barre Police : s'applique à la sélection, ou au paragraphe entier sans sélection.
@@ -11,10 +12,12 @@ Rôle (titre, citation…) : réglage de départ pour les paragraphes entiers.
 Affichage : le texte dans l'ordre de lecture, ou la liste des erreurs.
 """
 
+import os
 import sys
+import tempfile
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QPainter, QPen, QTextCursor, QTextFormat
+from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QPainter, QPen, QTextCursor, QTextDocument, QTextFormat
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -54,6 +57,7 @@ from app.champs import ChampDecimal, ChampEntier
 from app.lecture import charger
 from app.modeles import MODELES, appliquer_modele, nom_modele
 from app.page import DialogueMiseEnPage, MiseEnPage, montrer_apercu
+from app.projet import EXTENSION, ErreurProjet, enregistrer, ouvrir, restaurer_document
 from app.roles import ROLE_DEFAUT, ROLES, format_bloc_role, format_texte_role, lire_role, nom_role
 
 # Retour à la ligne à l'intérieur d'un paragraphe (poème) :
@@ -97,6 +101,8 @@ class Fenetre(QMainWindow):
         self.texte_charge = False
         self.maj_barres = False
         self.police_defaut = ""
+        self.octets_texte = None  # fichiers de Marie, gardés tels quels pour le .msb
+        self.octets_ordre = None
 
         self.bouton_entree = QPushButton("Entrée")
         self.bouton_sortie = QPushButton("Sortie")
@@ -104,6 +110,12 @@ class Fenetre(QMainWindow):
         self.bouton_sortie.clicked.connect(self.choisir_sortie)
         self.bouton_annuler = QPushButton("Annuler le travail")
         self.bouton_annuler.clicked.connect(self.annuler_travail)
+        self.bouton_enregistrer = QPushButton("Enregistrer")
+        self.bouton_enregistrer.setToolTip("Enregistrer le travail dans un fichier .msb")
+        self.bouton_enregistrer.clicked.connect(self.enregistrer_projet)
+        self.bouton_ouvrir = QPushButton("Ouvrir")
+        self.bouton_ouvrir.setToolTip("Ouvrir un travail enregistré (.msb)")
+        self.bouton_ouvrir.clicked.connect(self.ouvrir_projet)
         self.bouton_page = QPushButton("Mise en page")
         self.bouton_page.clicked.connect(self.regler_page)
         self.bouton_apercu = QPushButton("Aperçu")
@@ -138,6 +150,9 @@ class Fenetre(QMainWindow):
         boutons.addWidget(self.bouton_sortie)
         boutons.addWidget(self.bouton_annuler)
         boutons.addSpacing(20)
+        boutons.addWidget(self.bouton_ouvrir)
+        boutons.addWidget(self.bouton_enregistrer)
+        boutons.addSpacing(20)
         boutons.addWidget(self.bouton_page)
         boutons.addWidget(self.bouton_apercu)
         boutons.addWidget(self.choix_modele)
@@ -161,6 +176,7 @@ class Fenetre(QMainWindow):
         self.barre_police.setEnabled(actif)
         self.barre_paragraphe.setEnabled(actif)
         self.bouton_apercu.setEnabled(actif)
+        self.bouton_enregistrer.setEnabled(actif)
         self.choix_modele.setEnabled(actif)
         if not actif:
             self.choix_modele.setCurrentIndex(0)
@@ -376,9 +392,18 @@ class Fenetre(QMainWindow):
         self.afficher(texte, ordre)
 
     def afficher(self, texte, ordre):
-        paragraphes, erreurs = charger(texte, ordre)
         self.texte_charge = False
         self.activer_barres(False)
+        self.octets_texte = self.octets_ordre = None
+        try:
+            with open(texte, "rb") as f:
+                octets_texte = f.read()
+            with open(ordre, "rb") as f:
+                octets_ordre = f.read()
+        except OSError as e:
+            self.zone.setPlainText(f"ERREUR — lecture impossible : {e}")
+            return
+        paragraphes, erreurs = charger(texte, ordre)
         if erreurs:
             self.zone.setPlainText(
                 "ERREURS — le texte n'est pas affiché :\n\n" + "\n".join(f"• {e}" for e in erreurs)
@@ -387,18 +412,78 @@ class Fenetre(QMainWindow):
 
         self.zone.clear()
         self.police_defaut = self.zone.document().defaultFont().family()
-        depart = format_texte_role(ROLE_DEFAUT, self.police_defaut)
-        para = format_bloc_role(ROLE_DEFAUT)
-        curseur = QTextCursor(self.zone.document())
-        for i, p in enumerate(paragraphes):
-            if i > 0:
-                curseur.insertBlock()
-            curseur.setBlockFormat(para)
-            curseur.insertText(p.replace("\n", RETOUR_INTERNE), depart)
-
+        remplir(self.zone.document(), paragraphes, self.police_defaut)
+        self.octets_texte, self.octets_ordre = octets_texte, octets_ordre
         self.texte_charge = True
         self.activer_barres(True)
         self.zone.moveCursor(QTextCursor.MoveOperation.Start)
+        self.montrer_forme()
+
+    # ---------- Fichier de projet .msb ----------
+
+    def enregistrer_projet(self):
+        if not self.texte_charge or self.octets_texte is None:
+            return
+        chemin, _ = QFileDialog.getSaveFileName(
+            self, "Enregistrer le travail", "", f"Projet Finalisation Marie (*{EXTENSION})"
+        )
+        if not chemin:
+            return
+        if not chemin.lower().endswith(EXTENSION):
+            chemin += EXTENSION
+        try:
+            enregistrer(chemin, self.octets_texte, self.octets_ordre, self.zone.document(), self.mise_en_page)
+        except OSError as e:
+            QMessageBox.critical(self, "Enregistrement impossible", str(e))
+            return
+        QMessageBox.information(self, "Enregistré", f"Travail enregistré :\n{chemin}")
+
+    def ouvrir_projet(self):
+        chemin, _ = QFileDialog.getOpenFileName(
+            self, "Ouvrir un travail", "", f"Projet Finalisation Marie (*{EXTENSION})"
+        )
+        if not chemin:
+            return
+        try:
+            self.charger_projet(chemin)
+        except ErreurProjet as e:
+            QMessageBox.critical(
+                self, "Ouverture impossible",
+                f"{e}\n\nLe fichier n'est pas ouvert. Le travail affiché n'a pas changé.",
+            )
+
+    def charger_projet(self, chemin):
+        """Ouvre un .msb. En cas d'erreur : ErreurProjet, et rien ne change à l'écran."""
+        octets_texte, octets_ordre, page, description = ouvrir(chemin)
+        with tempfile.TemporaryDirectory() as dossier:
+            texte = os.path.join(dossier, "texte.txt")
+            ordre = os.path.join(dossier, "order.json")
+            with open(texte, "wb") as f:
+                f.write(octets_texte)
+            with open(ordre, "wb") as f:
+                f.write(octets_ordre)
+            paragraphes, erreurs = charger(texte, ordre)
+        if erreurs:
+            raise ErreurProjet("Texte de Marie invalide dans le projet :\n" + "\n".join(f"• {e}" for e in erreurs))
+        # Essai sur une copie : le travail affiché ne bouge pas si ça échoue.
+        essai = QTextDocument()
+        essai.setDefaultFont(self.zone.document().defaultFont())
+        remplir(essai, paragraphes, self.police_defaut or essai.defaultFont().family())
+        restaurer_document(essai, description)
+
+        self.texte_charge = False
+        self.zone.clear()
+        self.police_defaut = self.zone.document().defaultFont().family()
+        remplir(self.zone.document(), paragraphes, self.police_defaut)
+        restaurer_document(self.zone.document(), description)
+        self.octets_texte, self.octets_ordre = octets_texte, octets_ordre
+        self.mise_en_page = page
+        self.info_page.setText(page.resume())
+        self.info_entree.setText(f"Entrée : projet {chemin}")
+        self.texte_charge = True
+        self.activer_barres(True)
+        self.zone.moveCursor(QTextCursor.MoveOperation.Start)
+        self.zone.viewport().update()
         self.montrer_forme()
 
     def choisir_sortie(self):
@@ -437,10 +522,23 @@ class Fenetre(QMainWindow):
         self.mise_en_page = MiseEnPage()
         self.info_page.setText(self.mise_en_page.resume())
         self.texte_charge = False
+        self.octets_texte = self.octets_ordre = None
         self.activer_barres(False)
         self.info_entree.setText("Entrée : aucun fichier choisi.")
         self.info_sortie.setText("Sortie : aucun dossier choisi.")
         self.zone.clear()
+
+
+def remplir(document, paragraphes, police):
+    """Met le texte de Marie dans le document, avec le rôle de départ."""
+    depart = format_texte_role(ROLE_DEFAUT, police)
+    para = format_bloc_role(ROLE_DEFAUT)
+    curseur = QTextCursor(document)
+    for i, p in enumerate(paragraphes):
+        if i > 0:
+            curseur.insertBlock()
+        curseur.setBlockFormat(para)
+        curseur.insertText(p.replace("\n", RETOUR_INTERNE), depart)
 
 
 def main():

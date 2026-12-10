@@ -12,6 +12,11 @@ py -m pip install -r requirements.txt
 py -m app.fenetre
 ```
 
+## Sauvegarder le travail
+
+- « Enregistrer » : crée un fichier `.msb` (texte de Marie intact + tous les réglages).
+- « Ouvrir » : reprend le travail exactement où il en était. Un fichier abîmé est refusé avec un message clair.
+
 ## Licence
 
 PolyForm Noncommercial 1.0.0 (voir `LICENSE`).
