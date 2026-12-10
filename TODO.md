@@ -1,7 +1,7 @@
 # TODO
 
 ## En cours
-- [ ] Ensuite : groupe 5 (En-tête et pied de page), après accord.
+- [ ] Ensuite : groupe 6 (Mise en page avancée), après accord.
 
 ## À faire
 - [ ] Plus tard : réglages des rôles personnalisables par l'utilisateur (police, taille, retrait, espaces avant/après, alignement…), selon ses goûts.
@@ -31,7 +31,7 @@
 - [x] 2. Paragraphe : alignement, interligne, espace avant/après, retrait de 1re ligne (`app/forme.py`).
 - [x] 3. Rôle du bloc : titre, sous-titre, paragraphe, citation, date, signature (`app/roles.py`).
 - [x] 4. Page : format, orientation, marges, sauts de page, aperçu (`app/page.py`).
-- [ ] 5. En-tête et pied de page : numéros, en-tête, pied.
+- [x] 5. En-tête et pied de page : numéros, en-tête, pied (`app/page.py`).
 - [ ] 6. Mise en page avancée : colonnes, puces, césure, marges en miroir, table des matières.
 - [ ] 7. Modèles : roman, CV, lettre, poème, journal.
 
@@ -45,7 +45,7 @@
 - [x] Interligne, espace avant et après un paragraphe.
 - [x] Retrait de première ligne.
 - [x] Sauts de page.
-- [ ] Numéros de page, en-tête, pied de page.
+- [x] Numéros de page, en-tête, pied de page.
 - [ ] Coupure des mots en fin de ligne (césure) : oui ou non.
 - [ ] Pas de ligne seule en haut ou en bas de page.
 - [ ] Modèles prêts à l'emploi par type de document.
