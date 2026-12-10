@@ -40,9 +40,10 @@
 - Windows PowerShell 5 : jamais `&&`. Enchaîner avec `;`.
 
 ## Dépôt public
-- Branche principale : `main`. Le travail validé par l'utilisateur y est envoyé.
-- Une branche distincte seulement quand c'est nécessaire, en le disant à l'utilisateur.
-- Récupérer chez l'utilisateur : `git pull` (son `main` suit `origin/main`).
+- Branche principale : `main`. Elle est protégée : pas d'envoi direct, pas de suppression ni de réécriture.
+- Tout changement passe par une branche de travail, puis une pull request vers `main`.
+- L'utilisateur relit et fusionne la pull request lui-même (il est administrateur).
+- Après la fusion, récupérer chez l'utilisateur : `git pull` (son `main` suit `origin/main`).
 - Aucun mot de passe, chemin local, base de données, info sensible ni nom de personne.
 - Le dossier `exemple/` reste hors du dépôt (`.gitignore`).
 
