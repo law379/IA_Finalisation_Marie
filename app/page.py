@@ -7,7 +7,7 @@ L'en-tête et le pied de page sont des textes de l'utilisateur, pas de Marie.
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QMarginsF, QPointF, QRectF, QSizeF, Qt
+from PySide6.QtCore import QMarginsF, QPointF, QRectF, QSizeF, Qt, QTimer
 from PySide6.QtGui import QGuiApplication, QPageLayout, QPageSize, QPainter
 from PySide6.QtPrintSupport import QPrinter, QPrintPreviewDialog, QPrintPreviewWidget
 from PySide6.QtWidgets import (
@@ -207,18 +207,39 @@ def imprimer(document, imp, mp):
     return total
 
 
-def montrer_apercu(parent, document, mp):
-    """Ouvre l'aperçu des vraies pages."""
-    # Garder une référence à l'imprimante tant que l'aperçu est ouvert (sinon plantage).
+def preparer_apercu(parent, document, mp):
+    """Fenêtre d'aperçu des vraies pages, grande et redimensionnable.
+
+    Renvoie (dialogue, imprimante, vue) : garder l'imprimante tant que l'aperçu est ouvert (sinon plantage).
+    """
     imp = imprimante(mp)
     dialogue = QPrintPreviewDialog(imp, parent)
     dialogue.setWindowTitle("Aperçu")
+    # Boutons agrandir / réduire, et grande taille de départ.
+    dialogue.setWindowFlags(
+        dialogue.windowFlags() | Qt.WindowType.WindowMinMaxButtonsHint | Qt.WindowType.WindowCloseButtonHint
+    )
+    dialogue.setSizeGripEnabled(True)
+    ecran = QGuiApplication.primaryScreen()
+    if ecran is not None:
+        zone = ecran.availableGeometry()
+        dialogue.resize(int(zone.width() * 0.9), int(zone.height() * 0.9))
     dialogue.paintRequested.connect(lambda p: imprimer(document, p, mp))
-    if mp.miroir:
+    vue = dialogue.findChild(QPrintPreviewWidget)
+    if mp.miroir and vue is not None:
         # Pages en vis-à-vis, comme un livre ouvert : page 1 seule à droite, puis 2 | 3, 4 | 5…
-        vue = dialogue.findChild(QPrintPreviewWidget)
-        if vue is not None:
+        # Réglé juste après l'ouverture, sinon la fenêtre revient à une seule page.
+        def vis_a_vis():
             vue.setViewMode(QPrintPreviewWidget.ViewMode.FacingPagesView)
+            vue.fitInView()
+
+        QTimer.singleShot(0, vis_a_vis)
+    return dialogue, imp, vue
+
+
+def montrer_apercu(parent, document, mp):
+    """Ouvre l'aperçu des vraies pages."""
+    dialogue, imp, _ = preparer_apercu(parent, document, mp)
     dialogue.exec()
 
 

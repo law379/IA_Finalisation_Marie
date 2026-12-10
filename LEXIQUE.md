@@ -37,7 +37,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FENETRE | Champs numériques (virgule, flèches) | `app/champs.py` | `ChampEntier`, `ChampDecimal` |
 | FORME | Rôles du bloc (réglages de départ) | `app/roles.py` | `ROLES`, `format_bloc_role`, `format_texte_role`, `lire_role` |
 | FORME | Mise en page (format, orientation, marges) | `app/page.py` | `MiseEnPage`, `DialogueMiseEnPage`, `mise_en_page_qt` |
-| FORME | Aperçu des vraies pages | `app/page.py` | `montrer_apercu`, `imprimer` (dessine page par page, sans marges ni numéros ajoutés par Qt) |
+| FORME | Aperçu des vraies pages | `app/page.py` | `preparer_apercu` (grand, agrandissable), `montrer_apercu`, `imprimer` (dessine page par page, sans marges ni numéros ajoutés par Qt) |
 | FORME | Marges en miroir (livre) | `app/page.py` | Champ `miroir` de `MiseEnPage`, `decalage_miroir_cm` ; aperçu en vis-à-vis si miroir |
 | FORME | Page 1 vide (couverture) | `app/fenetre.py` | « Nouvelle page » sur le 1er paragraphe : voulu, gardé à l'aperçu |
 | FORME | En-tête, pied de page, numéros | `app/page.py` | Champs de `MiseEnPage`, `elements_de_page`, `texte_numero` ; réglés dans `DialogueMiseEnPage` |

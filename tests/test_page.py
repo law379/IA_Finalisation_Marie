@@ -12,11 +12,12 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from PySide6.QtGui import QPageLayout, QTextCursor, QTextFormat
-from PySide6.QtPrintSupport import QPrinter
+from PySide6.QtCore import Qt
+from PySide6.QtPrintSupport import QPrinter, QPrintPreviewWidget
 from PySide6.QtWidgets import QApplication
 
 from app.fenetre import Fenetre
-from app.page import DialogueMiseEnPage, MiseEnPage, decalage_miroir_cm, elements_de_page, imprimante, imprimer, mise_en_page_qt
+from app.page import DialogueMiseEnPage, MiseEnPage, decalage_miroir_cm, elements_de_page, imprimante, imprimer, mise_en_page_qt, preparer_apercu
 
 TEXTE = "contenue\n[S0001]\nChapitre un\n\n[S0002]\nIl pleuvait.\n\n[S0003]\nChapitre deux\n"
 ORDRE = (
@@ -202,6 +203,21 @@ class TestPage(unittest.TestCase):
             imp.setOutputFormat(imp.OutputFormat.PdfFormat)
             imp.setOutputFileName(os.path.join(d, "a.pdf"))
             self.assertEqual(imprimer(self.f.zone.document(), imp, self.f.mise_en_page), 2)
+
+    def test_apercu_agrandissable_et_vis_a_vis(self):
+        dialogue, imp, vue = preparer_apercu(self.f, self.f.zone.document(), MiseEnPage(miroir=True))
+        self.assertTrue(dialogue.windowFlags() & Qt.WindowType.WindowMaximizeButtonHint)
+        dialogue.show()
+        appli.processEvents()
+        self.assertEqual(vue.viewMode(), QPrintPreviewWidget.ViewMode.FacingPagesView)
+        dialogue.close()
+
+    def test_apercu_sans_miroir_reste_simple(self):
+        dialogue, imp, vue = preparer_apercu(self.f, self.f.zone.document(), MiseEnPage())
+        dialogue.show()
+        appli.processEvents()
+        self.assertEqual(vue.viewMode(), QPrintPreviewWidget.ViewMode.SinglePageView)
+        dialogue.close()
 
 
 if __name__ == "__main__":
