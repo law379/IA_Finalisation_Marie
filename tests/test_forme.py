@@ -1,4 +1,4 @@
-"""Tests des groupes Police et Paragraphe avec un exemple inventé (sans écran)."""
+"""Tests des groupes Police, Paragraphe et Rôle avec un exemple inventé (sans écran)."""
 
 import os
 import sys
@@ -14,6 +14,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from app.fenetre import RETOUR_INTERNE, Fenetre
+from app.roles import lire_role
 
 TEXTE = "contenue\n[S0001]\nChapitre un\n\n[S0002]\nIl pleuvait\ndepuis l'aube.\n\n[S0003]\nFin.\n"
 ORDRE = (
@@ -202,6 +203,49 @@ class TestPolice(unittest.TestCase):
         self.aller(2)
         self.assertEqual(self.f.choix_taille.value(), 13)
         self.assertAlmostEqual(self.f.choix_retrait.value(), 0.1)
+
+    # ---------- Rôle du bloc ----------
+
+    def choisir_role(self, cle):
+        i = self.f.choix_role.findData(cle)
+        self.f.choix_role.setCurrentIndex(i)
+        self.f.choix_role.activated.emit(i)
+
+    def test_role_par_defaut(self):
+        for n in range(3):
+            self.assertEqual(lire_role(self.bloc(n)), "paragraphe")
+
+    def test_titre(self):
+        self.aller(0)
+        self.choisir_role("titre")
+        self.assertEqual(lire_role(self.bloc(0)), "titre")
+        self.assertEqual(self.format_a(0, 0).fontPointSize(), 20)
+        self.assertEqual(self.format_a(0, 0).fontWeight(), QFont.Weight.Bold)
+        self.assertEqual(self.f.actions_alignement["centre"].isChecked(), True)
+        self.assertEqual(lire_role(self.bloc(1)), "paragraphe")
+        self.assertEqual(self.f.zone.document().findBlockByNumber(0).text(), "Chapitre un")
+
+    def test_role_sur_plusieurs_paragraphes(self):
+        doc = self.f.zone.document()
+        c = QTextCursor(doc)
+        c.setPosition(doc.findBlockByNumber(1).position() + 2)
+        c.setPosition(doc.findBlockByNumber(2).position() + 1, QTextCursor.MoveMode.KeepAnchor)
+        self.f.zone.setTextCursor(c)
+        self.choisir_role("citation")
+        self.assertEqual(lire_role(self.bloc(0)), "paragraphe")
+        self.assertEqual(lire_role(self.bloc(1)), "citation")
+        self.assertEqual(lire_role(self.bloc(2)), "citation")
+        self.assertTrue(self.format_a(1, 14).fontItalic())
+        self.assertGreater(self.bloc(1).leftMargin(), 0)
+
+    def test_role_puis_reglage_garde_le_role(self):
+        self.aller(2)
+        self.choisir_role("signature")
+        self.f.actions_alignement["gauche"].trigger()
+        self.aller(0)
+        self.aller(2)
+        self.assertEqual(self.f.choix_role.currentData(), "signature")
+        self.assertTrue(self.f.actions_alignement["gauche"].isChecked())
 
 
 if __name__ == "__main__":
