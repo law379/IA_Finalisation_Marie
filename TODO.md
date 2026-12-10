@@ -1,20 +1,21 @@
 # TODO
 
 ## En cours
-- [ ] Étape 1 — fenêtre avec bouton d'entrée, bouton de sortie et affichage du texte dans le bon ordre.
+- [ ] Étape 1 — l'utilisateur teste la fenêtre chez lui (`fenetre.py`).
+- [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
 
 ## Étape 1 — lecture et contrôle (format : `LEXIQUE.md` → `FINAL`)
-- [ ] Fenêtre PySide6.
-- [ ] Bouton d'entrée : choisir `<nom>_FINAL.txt` et `<nom>_FINAL_order.json`.
-- [ ] Bouton de sortie : choisir le dossier.
-- [ ] Vérifier la 1re ligne `contenue` du .txt.
-- [ ] Vérifier la 1re ligne `order` du .json, puis lire le JSON.
-- [ ] Lire les blocs `[S0001]` du .txt (UTF-8, fins de ligne Linux).
-- [ ] Vérifier : mêmes numéros dans les deux fichiers, sans doublon.
-- [ ] Vérifier : positions des blocs actifs de 1 à N, sans trou.
-- [ ] Ignorer les blocs supprimés selon `status`, jamais selon le mot `deleted`.
-- [ ] Afficher le texte dans l'ordre de `position`.
-- [ ] Signaler clairement chaque écart. Ne rien réparer.
+- [x] Fenêtre PySide6.
+- [x] Bouton d'entrée : choisir `<nom>_FINAL.txt` et `<nom>_FINAL_order.json`.
+- [x] Bouton de sortie : choisir le dossier.
+- [x] Vérifier la 1re ligne `contenue` du .txt.
+- [x] Vérifier la 1re ligne `order` du .json, puis lire le JSON.
+- [x] Lire les blocs `[S0001]` du .txt (UTF-8, fins de ligne Linux).
+- [x] Vérifier : mêmes numéros dans les deux fichiers, sans doublon.
+- [x] Vérifier : positions des blocs actifs de 1 à N, sans trou.
+- [x] Ignorer les blocs supprimés selon `status`, jamais selon le mot `deleted`.
+- [x] Afficher le texte dans l'ordre de `position`.
+- [x] Signaler clairement chaque écart. Ne rien réparer.
 
 ## Plus tard (ne pas commencer)
 - [ ] Mise en forme : police, titres, italique, sauts de page.

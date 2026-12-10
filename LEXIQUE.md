@@ -24,6 +24,14 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | SUIVI | Index | `LEXIQUE.md` | Ce fichier |
 | FENETRE | Interface graphique | PySide6 | Choix confirmé |
 | SUIVI | Fichiers ignorés | `.gitignore` | `exemple/` exclu |
+| ENTREE | Lecture texte / ordre | `lecture.py` | `lire_texte`, `lire_ordre` |
+| ORDRE | Positions 1..N, doublons | `lecture.py` | `verifier_ordre` |
+| ECART | Bloc manquant / en trop | `lecture.py` | `comparer` |
+| ENTREE | Tout lire et contrôler | `lecture.py` | `charger` → (paragraphes, erreurs) |
+| FENETRE | Fenêtre, boutons Entrée / Sortie | `fenetre.py` | Lancer : `py fenetre.py` |
+| SORTIE | Choix du dossier seulement | `fenetre.py` | `choisir_sortie`, rien n'est écrit |
+| SUIVI | Dépendances | `requirements.txt` | PySide6 |
+| ECART | Tests (exemples inventés) | `tests/test_lecture.py` | `py -m unittest discover -s tests` |
 
 ## FINAL — format des fichiers (Marie version 546082b)
 
