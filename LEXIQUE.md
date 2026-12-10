@@ -43,6 +43,9 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Réglage table des matières | `app/page.py` | Champs `sommaire` (aucun / debut / apres_premiere) et `sommaire_titres_seuls` de `MiseEnPage` ; groupe « Table des matières » dans `DialogueMiseEnPage` |
 | FORME | Découpe des pages à l'aperçu | `app/page.py` | `imprimer` : zone de chaque page réduite de 1 px (évite le texte caché en double) |
 | FORME | Tests Table des matières | `tests/test_sommaire.py` | Sans écran, exemple inventé |
+| FORME | Modèles (roman, CV, lettre, poème, journal) | `app/modeles.py` | `MODELES`, `appliquer_modele` (page + paragraphes de rôle Paragraphe + nouvelle page des Titres/Dates) |
+| FORME | Liste « Modèle » | `app/fenetre.py` | `choix_modele`, `appliquer_modele` |
+| FORME | Tests Modèles | `tests/test_modeles.py` | Sans écran, exemple inventé |
 | FORME | Page 1 vide (couverture) | `app/fenetre.py` | « Nouvelle page » sur le 1er paragraphe : voulu, gardé à l'aperçu |
 | FORME | En-tête, pied de page, numéros | `app/page.py` | Champs de `MiseEnPage`, `elements_de_page`, `texte_numero` ; réglés dans `DialogueMiseEnPage` |
 | FORME | Saut de page (« Nouvelle page ») | `app/forme.py` / `app/fenetre.py` | champ `nouvelle_page` ; marque pointillée dans `ZoneTexte` |
