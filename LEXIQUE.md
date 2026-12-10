@@ -22,6 +22,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | SUIVI | Règles de travail | `CLAUDE.md` | Lire en premier |
 | SUIVI | Tâches | `TODO.md` | Section « En cours » |
 | SUIVI | Index | `LEXIQUE.md` | Ce fichier |
+| FENETRE | Interface graphique | PySide6 | Choix confirmé |
 | SUIVI | Fichiers ignorés | `.gitignore` | `exemple/` exclu |
 
 ## FINAL — format des fichiers (Marie version 546082b)
@@ -40,6 +41,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 
 ### order.json
 - FINAL ⚠ : pas du JSON pur. 1re ligne `order`, JSON à partir de la 2e.
+- FINAL ⚠ : le JSON peut tenir sur plusieurs lignes. Lire tout ce qui suit `order`.
 - FINAL : contient `next_sn` (prochain numéro libre) et `blocks`.
 - FINAL : chaque bloc a `id`, `position`, `status` (`active` ou `deleted`).
 - FINAL : blocs actifs en positions 1 à N, sans trou. Supprimés ensuite.

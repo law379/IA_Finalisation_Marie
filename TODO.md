@@ -1,10 +1,10 @@
 # TODO
 
 ## En cours
-- [ ] Étape 1 — confirmer l'interface (PySide6 proposé).
+- [ ] Étape 1 — fenêtre avec bouton d'entrée, bouton de sortie et affichage du texte dans le bon ordre.
 
 ## Étape 1 — lecture et contrôle (format : `LEXIQUE.md` → `FINAL`)
-- [ ] Fenêtre (interface à confirmer).
+- [ ] Fenêtre PySide6.
 - [ ] Bouton d'entrée : choisir `<nom>_FINAL.txt` et `<nom>_FINAL_order.json`.
 - [ ] Bouton de sortie : choisir le dossier.
 - [ ] Vérifier la 1re ligne `contenue` du .txt.
@@ -23,4 +23,5 @@
 ## Fait
 - [x] .gitignore
 - [x] CLAUDE.md, TODO.md, LEXIQUE.md
+- [x] Interface choisie : fenêtre PySide6.
 - [x] Format FINAL vérifié (rapport Marie, version 546082b) → `LEXIQUE.md`
