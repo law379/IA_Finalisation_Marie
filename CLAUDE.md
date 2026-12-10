@@ -33,6 +33,10 @@
 - Ranger les fichiers dans un dossier quand c'est logique (code : `app/`, tests : `tests/`).
 - Dire à l'utilisateur où chaque nouveau fichier est rangé.
 
+## Interface
+- Champs numériques (taille, espaces, retrait, interligne, et les prochains) : saisie libre avec virgule ou point, flèches haut / bas du clavier et boutons pour monter ou descendre. Une valeur tapée s'applique avec Entrée ou en quittant le champ. Utiliser `ChampEntier` / `ChampDecimal` (`app/champs.py`).
+- Valeurs courantes proposées dans un menu, mais toute valeur permise.
+
 ## Commandes
 - Toujours dans un bloc de code (avec le bouton copier), sur une seule ligne.
 - Jamais une commande à taper dans une phrase, même pour un rappel : elle est presque invisible.
@@ -43,6 +47,7 @@
 - Branche principale : `main`. Elle est protégée : pas d'envoi direct, pas de suppression ni de réécriture.
 - Tout changement passe par une branche de travail, puis une pull request vers `main`.
 - L'utilisateur relit et fusionne la pull request lui-même (il est administrateur).
+- Pour chaque pull request, lui donner la commande de fusion avec le bon numéro : `gh pr merge N --merge --admin ; git pull`.
 - Après la fusion, récupérer chez l'utilisateur : `git pull` (son `main` suit `origin/main`).
 - Aucun mot de passe, chemin local, base de données, info sensible ni nom de personne.
 - Le dossier `exemple/` reste hors du dépôt (`.gitignore`).

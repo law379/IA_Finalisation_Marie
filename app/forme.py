@@ -80,7 +80,9 @@ ALIGNEMENTS = {
     "droite": Qt.AlignmentFlag.AlignRight,
     "justifie": Qt.AlignmentFlag.AlignJustify,
 }
-INTERLIGNES = (1.0, 1.15, 1.5, 2.0)
+INTERLIGNES = (1.0, 1.15, 1.5, 2.0)  # valeurs rapides ; toute valeur entre MIN et MAX est permise
+INTERLIGNE_MIN = 0.5
+INTERLIGNE_MAX = 5.0
 ESPACE_MAX = 72  # pt
 RETRAIT_MAX = 5.0  # cm
 CHAMPS_PARAGRAPHE = ("alignement", "interligne", "espace_avant", "espace_apres", "retrait")
