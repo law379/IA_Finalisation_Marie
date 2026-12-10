@@ -71,7 +71,8 @@ def lire_forme(fmt, police_defaut):
 
 
 # ---------- Groupe 2 — Paragraphe ----------
-# Alignement, interligne, espace avant et après (pt), retrait de 1re ligne (cm).
+# Alignement, interligne, espace avant et après (pt), retrait de 1re ligne (cm),
+# nouvelle page (saut de page avant le paragraphe, groupe 4).
 # S'applique aux paragraphes entiers touchés par la sélection.
 
 ALIGNEMENTS = {
@@ -85,7 +86,7 @@ INTERLIGNE_MIN = 0.5
 INTERLIGNE_MAX = 5.0
 ESPACE_MAX = 72  # pt
 RETRAIT_MAX = 5.0  # cm
-CHAMPS_PARAGRAPHE = ("alignement", "interligne", "espace_avant", "espace_apres", "retrait")
+CHAMPS_PARAGRAPHE = ("alignement", "interligne", "espace_avant", "espace_apres", "retrait", "nouvelle_page")
 
 # Les valeurs choisies sont gardées telles quelles dans le paragraphe,
 # pour les relire sans arrondi.
@@ -103,6 +104,7 @@ class FormeParagraphe:
     espace_avant: int = 0  # pt
     espace_apres: int = 8  # pt
     retrait: float = 0.0  # cm
+    nouvelle_page: bool = False  # saut de page avant le paragraphe
 
 
 def format_paragraphe_partiel(champ, valeur):
@@ -118,6 +120,10 @@ def format_paragraphe_partiel(champ, valeur):
         f.setBottomMargin(valeur * _PX_PAR_PT)
     elif champ == "retrait":
         f.setTextIndent(valeur * _PX_PAR_CM)
+    elif champ == "nouvelle_page":
+        f.setPageBreakPolicy(
+            QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore if valeur else QTextFormat.PageBreakFlag.PageBreak_Auto
+        )
     else:
         raise ValueError(f"Réglage de paragraphe inconnu : {champ}")
     f.setProperty(_PROPRIETES[champ], valeur)

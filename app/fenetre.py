@@ -3,6 +3,7 @@
 Bouton Entrée : choisir le texte puis l'ordre.
 Bouton Sortie : choisir le dossier (rien n'est écrit pour l'instant).
 Bouton Annuler le travail : tout remettre à zéro, sans sauvegarder.
+Boutons Mise en page et Aperçu : format, orientation, marges ; vraies pages.
 Barre Police : s'applique à la sélection, ou au paragraphe entier sans sélection.
 Barre Paragraphe : s'applique aux paragraphes entiers touchés par la sélection.
 Rôle (titre, citation…) : réglage de départ pour les paragraphes entiers.
@@ -12,7 +13,7 @@ Affichage : le texte dans l'ordre de lecture, ou la liste des erreurs.
 import sys
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction, QActionGroup, QFont, QTextCursor
+from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QPainter, QPen, QTextCursor, QTextFormat
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -22,6 +23,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMainWindow,
     QMenu,
+    QMessageBox,
     QPushButton,
     QTextEdit,
     QToolBar,
@@ -45,11 +47,38 @@ from app.forme import (
 )
 from app.champs import ChampDecimal, ChampEntier
 from app.lecture import charger
+from app.page import DialogueMiseEnPage, MiseEnPage, montrer_apercu
 from app.roles import ROLE_DEFAUT, ROLES, format_bloc_role, format_texte_role, lire_role, nom_role
 
 # Retour à la ligne à l'intérieur d'un paragraphe (poème) :
 # garde le paragraphe en un seul bloc d'affichage.
 RETOUR_INTERNE = "\u2028"
+
+
+class ZoneTexte(QTextEdit):
+    """Zone de travail : texte continu, avec une marque visible pour chaque saut de page."""
+
+    def paintEvent(self, evenement):
+        super().paintEvent(evenement)
+        doc = self.document()
+        mise_en_page = doc.documentLayout()
+        decalage = self.verticalScrollBar().value()
+        peintre = QPainter(self.viewport())
+        stylo = QPen(QColor(120, 120, 120))
+        stylo.setStyle(Qt.PenStyle.DashLine)
+        peintre.setPen(stylo)
+        police = peintre.font()
+        police.setPointSize(8)
+        peintre.setFont(police)
+        largeur = self.viewport().width()
+        bloc = doc.begin()
+        while bloc.isValid():
+            if bloc.blockFormat().pageBreakPolicy() & QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore:
+                y = int(mise_en_page.blockBoundingRect(bloc).top()) - decalage + 1
+                peintre.drawLine(0, y, largeur, y)
+                peintre.drawText(largeur - 90, y + 10, "Nouvelle page")
+            bloc = bloc.next()
+        peintre.end()
 
 
 class Fenetre(QMainWindow):
@@ -58,6 +87,7 @@ class Fenetre(QMainWindow):
         self.setWindowTitle("Finalisation Marie")
         self.resize(900, 700)
         self.dossier_sortie = None
+        self.mise_en_page = MiseEnPage()
         self.texte_charge = False
         self.maj_barres = False
         self.police_defaut = ""
@@ -68,16 +98,22 @@ class Fenetre(QMainWindow):
         self.bouton_sortie.clicked.connect(self.choisir_sortie)
         self.bouton_annuler = QPushButton("Annuler le travail")
         self.bouton_annuler.clicked.connect(self.annuler_travail)
+        self.bouton_page = QPushButton("Mise en page")
+        self.bouton_page.clicked.connect(self.regler_page)
+        self.bouton_apercu = QPushButton("Aperçu")
+        self.bouton_apercu.clicked.connect(self.apercu)
+        self.bouton_apercu.setEnabled(False)
 
         self.info_entree = QLabel("Entrée : aucun fichier choisi.")
         self.info_sortie = QLabel("Sortie : aucun dossier choisi.")
+        self.info_page = QLabel(self.mise_en_page.resume())
         self.info_entree.setWordWrap(True)
         self.info_sortie.setWordWrap(True)
 
         self.barre_police = self.creer_barre_police()
         self.barre_paragraphe = self.creer_barre_paragraphe()
 
-        self.zone = QTextEdit()
+        self.zone = ZoneTexte()
         self.zone.setReadOnly(True)
         self.zone.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard
@@ -89,12 +125,16 @@ class Fenetre(QMainWindow):
         boutons.addWidget(self.bouton_entree)
         boutons.addWidget(self.bouton_sortie)
         boutons.addWidget(self.bouton_annuler)
+        boutons.addSpacing(20)
+        boutons.addWidget(self.bouton_page)
+        boutons.addWidget(self.bouton_apercu)
         boutons.addStretch()
 
         plan = QVBoxLayout()
         plan.addLayout(boutons)
         plan.addWidget(self.info_entree)
         plan.addWidget(self.info_sortie)
+        plan.addWidget(self.info_page)
         plan.addWidget(self.barre_police)
         plan.addWidget(self.barre_paragraphe)
         plan.addWidget(self.zone)
@@ -107,6 +147,7 @@ class Fenetre(QMainWindow):
     def activer_barres(self, actif):
         self.barre_police.setEnabled(actif)
         self.barre_paragraphe.setEnabled(actif)
+        self.bouton_apercu.setEnabled(actif)
 
     # ---------- Barre Police ----------
 
@@ -197,6 +238,13 @@ class Fenetre(QMainWindow):
         self.choix_retrait = ChampDecimal(0, RETRAIT_MAX, 0.1, 2, " cm", "Retrait de la première ligne")
         self.choix_retrait.valueChanged.connect(lambda v: self.changer_paragraphe("retrait", v))
         barre.addWidget(self.choix_retrait)
+
+        barre.addSeparator()
+        self.action_nouvelle_page = QAction("Nouvelle page", self)
+        self.action_nouvelle_page.setToolTip("Commencer ce paragraphe sur une nouvelle page (re-cliquer pour enlever)")
+        self.action_nouvelle_page.setCheckable(True)
+        self.action_nouvelle_page.toggled.connect(lambda v: self.changer_paragraphe("nouvelle_page", v))
+        barre.addAction(self.action_nouvelle_page)
         return barre
 
     def changer_paragraphe(self, champ, valeur):
@@ -204,6 +252,7 @@ class Fenetre(QMainWindow):
         if not self.texte_charge or self.maj_barres:
             return
         self.zone.textCursor().mergeBlockFormat(format_paragraphe_partiel(champ, valeur))
+        self.zone.viewport().update()
 
     def appliquer_role(self, cle):
         """Donne un rôle aux paragraphes entiers touchés par la sélection."""
@@ -216,7 +265,10 @@ class Fenetre(QMainWindow):
         bloc = premier
         while bloc.isValid():
             c = QTextCursor(bloc)
-            c.setBlockFormat(format_bloc_role(cle))
+            garde = lire_paragraphe(bloc.blockFormat()).nouvelle_page  # le rôle garde le saut de page
+            fmt = format_bloc_role(cle)
+            fmt.merge(format_paragraphe_partiel("nouvelle_page", garde))
+            c.setBlockFormat(fmt)
             c.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
             c.setCharFormat(format_texte_role(cle, self.police_defaut))
             if bloc == dernier:
@@ -245,6 +297,7 @@ class Fenetre(QMainWindow):
             self.choix_avant.setValue(para.espace_avant)
             self.choix_apres.setValue(para.espace_apres)
             self.choix_retrait.setValue(para.retrait)
+            self.action_nouvelle_page.setChecked(para.nouvelle_page)
         finally:
             self.maj_barres = False
 
@@ -306,8 +359,26 @@ class Fenetre(QMainWindow):
             self.dossier_sortie = dossier
             self.info_sortie.setText(f"Sortie : {dossier}")
 
+    # ---------- Page ----------
+
+    def regler_page(self):
+        dialogue = DialogueMiseEnPage(self, self.mise_en_page)
+        if dialogue.exec():
+            self.mise_en_page = dialogue.valeur()
+            self.info_page.setText(self.mise_en_page.resume())
+
+    def apercu(self):
+        if not self.texte_charge:
+            return
+        try:
+            montrer_apercu(self, self.zone.document(), self.mise_en_page)
+        except ValueError as e:
+            QMessageBox.warning(self, "Aperçu impossible", str(e))
+
     def annuler_travail(self):
         self.dossier_sortie = None
+        self.mise_en_page = MiseEnPage()
+        self.info_page.setText(self.mise_en_page.resume())
         self.texte_charge = False
         self.activer_barres(False)
         self.info_entree.setText("Entrée : aucun fichier choisi.")
