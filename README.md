@@ -17,6 +17,11 @@ py -m app.fenetre
 - « Enregistrer » : crée un fichier `.msb` (texte de Marie intact + tous les réglages).
 - « Ouvrir » : reprend le travail exactement où il en était. Un fichier abîmé est refusé avec un message clair.
 
+## Annuler / Rétablir
+
+- « ↶ Annuler » (Ctrl+Z) et « ↷ Rétablir » (Ctrl+Y) : la mise en forme et la mise en page seulement. Le texte n'est jamais touché.
+- L'historique repart de zéro à chaque nouveau texte, à l'ouverture d'un `.msb` et avec « Annuler le travail ».
+
 ## Licence
 
 PolyForm Noncommercial 1.0.0 (voir `LICENSE`).

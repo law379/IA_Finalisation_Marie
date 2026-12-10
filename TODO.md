@@ -3,12 +3,13 @@
 ## En cours
 - [x] 7. Modèles : testé et fusionné.
 - [x] Sortie décidée : PDF + ODT + fichier de projet `.msb` (voir « Sortie »).
-- [x] 1. Fichier `.msb` : boutons « Enregistrer » / « Ouvrir » (`app/projet.py`). À tester chez l'utilisateur.
-- [ ] Ensuite : 2. Annuler / Rétablir, dans un nouveau fil.
+- [x] 1. Fichier `.msb` : boutons « Enregistrer » / « Ouvrir » (`app/projet.py`). Fusionné.
+- [x] 2. Annuler / Rétablir (`app/historique.py`). À tester chez l'utilisateur.
+- [ ] Ensuite : 3. Multisélection avec Ctrl, dans un nouveau fil.
 
 ## Ordre conseillé
 1. Fichier `.msb` : on ne perd plus le travail. C'est la base du reste.
-2. Annuler / Rétablir (voir « À faire »).
+2. Annuler / Rétablir : fait (`app/historique.py`).
 3. Multisélection avec Ctrl.
 4. Styles en cascade.
 5. Sortie PDF (Qt sait déjà le faire).
@@ -27,7 +28,6 @@
 - [ ] Mode CSS, à activer ou désactiver, pour régler la mise en forme. Rattaché aux Mods.
 
 ## À faire
-- [ ] Annuler / Rétablir les choix de mise en forme (Ctrl+Z / Ctrl+Y). Mise en forme seulement, jamais le texte. Rétablir : à confirmer.
 - [ ] Plus tard : réglages des rôles personnalisables par l'utilisateur (police, taille, retrait, espaces avant/après, alignement…), selon ses goûts.
 - [ ] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
@@ -120,6 +120,7 @@
 - [ ] Liste ouverte : ajouter en cours de route les éléments utiles.
 
 ## Fait
+- [x] Annuler / Rétablir la mise en forme (Ctrl+Z / Ctrl+Y ou Ctrl+Maj+Z, boutons ↶ ↷). 100 pas. Remis à zéro : nouveau texte, ouverture d'un .msb, « Annuler le travail ». Jamais le texte.
 - [x] Champs numériques : saisie libre (virgule ou point), flèches du clavier ; interligne libre + valeurs rapides.
 - [x] Groupe 2 (Paragraphe) : par défaut gauche, interligne 1, avant 0 pt, après 8 pt, retrait 0 cm.
 - [x] Police sur une partie seulement (sélection à la souris). Sans sélection : paragraphe entier.

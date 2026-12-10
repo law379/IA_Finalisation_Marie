@@ -54,6 +54,9 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Page 1 vide (couverture) | `app/fenetre.py` | « Nouvelle page » sur le 1er paragraphe : voulu, gardé à l'aperçu |
 | FORME | En-tête, pied de page, numéros | `app/page.py` | Champs de `MiseEnPage`, `elements_de_page`, `texte_numero` ; réglés dans `DialogueMiseEnPage` |
 | FORME | Saut de page (« Nouvelle page ») | `app/forme.py` / `app/fenetre.py` | champ `nouvelle_page` ; marque pointillée dans `ZoneTexte` |
+| FORME | Annuler / Rétablir (historique) | `app/historique.py` | `Historique` (100 pas), `etat`, `remettre` ; mise en forme + mise en page, jamais le texte |
+| FORME | Boutons ↶ Annuler / ↷ Rétablir | `app/fenetre.py` | `annuler`, `retablir`, `retenir`, `vider_historique` ; Ctrl+Z, Ctrl+Y, Ctrl+Maj+Z |
+| FORME | Tests Annuler / Rétablir | `tests/test_historique.py` | Sans écran, exemple inventé |
 | FORME | Tests Page | `tests/test_page.py` | Sans écran |
 | FORME | Liste « Rôle » | `app/fenetre.py` | `choix_role`, `appliquer_role` |
 | FORME | Listes (puces, numéros) | `app/forme.py` / `app/fenetre.py` | `mettre_en_liste`, `retirer_liste`, `style_liste` ; boutons `actions_liste`, `changer_liste` |
