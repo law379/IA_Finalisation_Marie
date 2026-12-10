@@ -8,8 +8,8 @@ L'en-tête et le pied de page sont des textes de l'utilisateur, pas de Marie.
 from dataclasses import dataclass
 
 from PySide6.QtCore import QMarginsF, QPointF, QRectF, QSizeF, Qt
-from PySide6.QtGui import QGuiApplication, QPageLayout, QPageSize, QPainter
-from PySide6.QtPrintSupport import QPrinter, QPrintPreviewDialog
+from PySide6.QtGui import QGuiApplication, QPageLayout, QPageSize, QPainter, QTextCursor, QTextFormat
+from PySide6.QtPrintSupport import QPrinter, QPrintPreviewDialog, QPrintPreviewWidget
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -154,6 +154,12 @@ def imprimer(document, imp, mp):
     """
     copie = document.clone()
     copie.setDocumentMargin(0)
+    # Un saut de page sur le tout premier paragraphe ne doit pas créer une page blanche.
+    premier = copie.begin()
+    if premier.blockFormat().pageBreakPolicy() & QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore:
+        fmt = premier.blockFormat()
+        fmt.setPageBreakPolicy(QTextFormat.PageBreakFlag.PageBreak_Auto)
+        QTextCursor(premier).setBlockFormat(fmt)
     ecran = QGuiApplication.primaryScreen()
     dpi = ecran.logicalDotsPerInch() if ecran else 96
     zone = imp.pageLayout().paintRect(QPageLayout.Unit.Inch)
@@ -213,6 +219,11 @@ def montrer_apercu(parent, document, mp):
     dialogue = QPrintPreviewDialog(imp, parent)
     dialogue.setWindowTitle("Aperçu")
     dialogue.paintRequested.connect(lambda p: imprimer(document, p, mp))
+    if mp.miroir:
+        # Pages en vis-à-vis, comme un livre ouvert : page 1 seule à droite, puis 2 | 3, 4 | 5…
+        vue = dialogue.findChild(QPrintPreviewWidget)
+        if vue is not None:
+            vue.setViewMode(QPrintPreviewWidget.ViewMode.FacingPagesView)
     dialogue.exec()
 
 
