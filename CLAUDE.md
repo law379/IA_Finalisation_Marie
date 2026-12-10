@@ -16,6 +16,10 @@
 3. Avant de donner la commande de fusion ou de pull : vérifier que tous les fichiers concernés sont à jour dans la pull request (`TODO.md`, `LEXIQUE.md`, `CLAUDE.md`, `README.md`, `requirements.txt`, tests). Le dire à l'utilisateur en une ligne.
 4. Pull request : donner d'abord SEULEMENT la commande de test. La commande de fusion vient après la validation du test par l'utilisateur ET après une nouvelle vérification des fichiers de support (point 3).
 
+## Fils de discussion
+- Chaque travail (étape, groupe) se fait dans un nouveau fil. Ne pas laisser traîner un long fil : cela coûte beaucoup de tokens pour rien.
+- Un nouveau fil repart de `CLAUDE.md`, `TODO.md` et `LEXIQUE.md` sur `main`.
+
 ## Communication
 - Répondre en français.
 - Messages très courts, langage simple.

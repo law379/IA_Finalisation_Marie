@@ -39,6 +39,10 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Mise en page (format, orientation, marges) | `app/page.py` | `MiseEnPage`, `DialogueMiseEnPage`, `mise_en_page_qt` |
 | FORME | Aperçu des vraies pages | `app/page.py` | `preparer_apercu` (grand, agrandissable), `montrer_apercu`, `imprimer` (dessine page par page, sans marges ni numéros ajoutés par Qt) |
 | FORME | Marges en miroir (livre) | `app/page.py` | Champ `miroir` de `MiseEnPage`, `decalage_miroir_cm` ; aperçu en vis-à-vis si miroir |
+| FORME | Table des matières | `app/sommaire.py` | `ajouter_sommaire`, `entrees`, `page_du_bloc` ; faite sur une copie, seulement à l'aperçu, recalculée à chaque fois |
+| FORME | Réglage table des matières | `app/page.py` | Champs `sommaire` (aucun / debut / apres_premiere) et `sommaire_titres_seuls` de `MiseEnPage` ; groupe « Table des matières » dans `DialogueMiseEnPage` |
+| FORME | Découpe des pages à l'aperçu | `app/page.py` | `imprimer` : zone de chaque page réduite de 1 px (évite le texte caché en double) |
+| FORME | Tests Table des matières | `tests/test_sommaire.py` | Sans écran, exemple inventé |
 | FORME | Page 1 vide (couverture) | `app/fenetre.py` | « Nouvelle page » sur le 1er paragraphe : voulu, gardé à l'aperçu |
 | FORME | En-tête, pied de page, numéros | `app/page.py` | Champs de `MiseEnPage`, `elements_de_page`, `texte_numero` ; réglés dans `DialogueMiseEnPage` |
 | FORME | Saut de page (« Nouvelle page ») | `app/forme.py` / `app/fenetre.py` | champ `nouvelle_page` ; marque pointillée dans `ZoneTexte` |
