@@ -32,8 +32,9 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | SORTIE | Choix du dossier seulement | `app/fenetre.py` | `choisir_sortie`, rien n'est écrit |
 | FENETRE | Bouton « Annuler le travail » | `app/fenetre.py` | `annuler_travail`, remet tout à zéro, rien n'est sauvegardé |
 | FENETRE | Dossier du code | `app/` | Code de l'application |
-| FORME | Groupe Police (données) | `app/forme.py` | `FormePolice`, `format_qt` |
-| FORME | Barre d'outils Police | `app/fenetre.py` | `creer_barre_police`, `changer`, `appliquer` |
+| FORME | Groupe Police (données) | `app/forme.py` | `FormePolice`, `format_partiel`, `format_qt`, `lire_forme` |
+| FORME | Barre d'outils Police | `app/fenetre.py` | `creer_barre_police`, `changer` (sélection ou paragraphe), `montrer_forme` |
+| FORME | Où est stockée la mise en forme | `app/fenetre.py` | Dans le document affiché (`self.zone`), caractère par caractère |
 | FORME | Tests Police | `tests/test_forme.py` | Sans écran |
 | FORME | Liste de la mise en forme | `TODO.md` | Section « Mise en forme » |
 | SUIVI | Licence (PolyForm Noncommercial 1.0.0) | `LICENSE` | Texte officiel, non modifié |

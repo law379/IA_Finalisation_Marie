@@ -4,7 +4,6 @@
 - [ ] Ensuite : groupe 2 (Paragraphe), après accord.
 
 ## À faire
-- [ ] Police sur une partie seulement (ex. un mot dans un paragraphe), sans toucher au texte.
 - [ ] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
 
@@ -91,6 +90,7 @@
 - [ ] Liste ouverte : ajouter en cours de route les éléments utiles.
 
 ## Fait
+- [x] Police sur une partie seulement (sélection à la souris). Sans sélection : paragraphe entier.
 - [x] Groupe 1 (Police) testé chez l'utilisateur : tous les tests OK.
 - [x] Étape 1 testée chez l'utilisateur : ordre correct, écarts bien signalés.
 - [x] Bouton « Annuler le travail » (`app/fenetre.py`, `annuler_travail`).

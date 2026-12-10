@@ -3,7 +3,7 @@
 Bouton Entrée : choisir le texte puis l'ordre.
 Bouton Sortie : choisir le dossier (rien n'est écrit pour l'instant).
 Bouton Annuler le travail : tout remettre à zéro, sans sauvegarder.
-Barre Police : s'applique au paragraphe où se trouve le curseur.
+Barre Police : s'applique à la sélection, ou au paragraphe entier sans sélection.
 Affichage : le texte dans l'ordre de lecture, ou la liste des erreurs.
 """
 
@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from app.forme import TAILLE_MAX, TAILLE_MIN, FormePolice, format_qt
+from app.forme import TAILLE_MAX, TAILLE_MIN, FormePolice, format_partiel, format_qt, lire_forme
 from app.lecture import charger
 
 # Retour à la ligne à l'intérieur d'un paragraphe (poème) :
@@ -41,7 +41,8 @@ class Fenetre(QMainWindow):
         self.setWindowTitle("Finalisation Marie")
         self.resize(900, 700)
         self.dossier_sortie = None
-        self.formes = []  # une FormePolice par paragraphe, dans l'ordre de lecture
+        self.texte_charge = False
+        self.police_defaut = ""
 
         self.bouton_entree = QPushButton("Entrée")
         self.bouton_sortie = QPushButton("Sortie")
@@ -63,6 +64,7 @@ class Fenetre(QMainWindow):
             Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard
         )
         self.zone.cursorPositionChanged.connect(self.montrer_forme)
+        self.zone.selectionChanged.connect(self.montrer_forme)
 
         boutons = QHBoxLayout()
         boutons.addWidget(self.bouton_entree)
@@ -116,21 +118,11 @@ class Fenetre(QMainWindow):
             self.actions_style[champ] = action
         return barre
 
-    def paragraphe_courant(self):
-        """Numéro du paragraphe où est le curseur, ou None."""
-        if not self.formes:
-            return None
-        n = self.zone.textCursor().blockNumber()
-        if 0 <= n < len(self.formes):
-            return n
-        return None
-
     def montrer_forme(self):
-        """Met la barre à jour selon le paragraphe sous le curseur."""
-        n = self.paragraphe_courant()
-        if n is None:
+        """Met la barre à jour selon le texte sous le curseur."""
+        if not self.texte_charge:
             return
-        forme = self.formes[n]
+        forme = lire_forme(self.zone.currentCharFormat(), self.police_defaut)
         widgets = [self.choix_police, self.choix_taille, *self.actions_style.values()]
         for w in widgets:
             w.blockSignals(True)
@@ -142,18 +134,15 @@ class Fenetre(QMainWindow):
             w.blockSignals(False)
 
     def changer(self, champ, valeur):
-        """Applique un outil au paragraphe entier sous le curseur."""
-        n = self.paragraphe_courant()
-        if n is None:
+        """Applique un outil à la sélection, ou au paragraphe entier sans sélection."""
+        if not self.texte_charge:
             return
-        setattr(self.formes[n], champ, valeur)
-        self.appliquer(n)
-
-    def appliquer(self, n):
-        bloc = self.zone.document().findBlockByNumber(n)
-        curseur = QTextCursor(bloc)
-        curseur.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
-        curseur.setCharFormat(format_qt(self.formes[n]))
+        curseur = self.zone.textCursor()
+        if not curseur.hasSelection():
+            curseur.movePosition(QTextCursor.MoveOperation.StartOfBlock)
+            curseur.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
+        curseur.mergeCharFormat(format_partiel(champ, valeur))
+        self.zone.setFocus()
 
     # ---------- Entrée / affichage ----------
 
@@ -173,7 +162,7 @@ class Fenetre(QMainWindow):
 
     def afficher(self, texte, ordre):
         paragraphes, erreurs = charger(texte, ordre)
-        self.formes = []
+        self.texte_charge = False
         self.barre_police.setEnabled(False)
         if erreurs:
             self.zone.setPlainText(
@@ -182,7 +171,8 @@ class Fenetre(QMainWindow):
             return
 
         self.zone.clear()
-        police = self.zone.document().defaultFont().family()
+        self.police_defaut = self.zone.document().defaultFont().family()
+        depart = format_qt(FormePolice(police=self.police_defaut))
         espace = QTextBlockFormat()
         espace.setBottomMargin(ESPACE_ENTRE_PARAGRAPHES)
         curseur = QTextCursor(self.zone.document())
@@ -190,11 +180,9 @@ class Fenetre(QMainWindow):
             if i > 0:
                 curseur.insertBlock()
             curseur.setBlockFormat(espace)
-            curseur.insertText(p.replace("\n", RETOUR_INTERNE))
-            self.formes.append(FormePolice(police=police))
-        for n in range(len(self.formes)):
-            self.appliquer(n)
+            curseur.insertText(p.replace("\n", RETOUR_INTERNE), depart)
 
+        self.texte_charge = True
         self.barre_police.setEnabled(True)
         self.zone.moveCursor(QTextCursor.MoveOperation.Start)
         self.montrer_forme()
@@ -207,7 +195,7 @@ class Fenetre(QMainWindow):
 
     def annuler_travail(self):
         self.dossier_sortie = None
-        self.formes = []
+        self.texte_charge = False
         self.barre_police.setEnabled(False)
         self.info_entree.setText("Entrée : aucun fichier choisi.")
         self.info_sortie.setText("Sortie : aucun dossier choisi.")
