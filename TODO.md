@@ -1,7 +1,8 @@
 # TODO
 
 ## En cours
-- [ ] Tester le bouton « Annuler le travail » chez l'utilisateur.
+- [ ] Tester le groupe 1 (Police) chez l'utilisateur.
+- [ ] Ensuite : groupe 2 (Paragraphe), après accord.
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
 
 ## Étape 1 — lecture et contrôle (format : `LEXIQUE.md` → `FINAL`)
@@ -20,14 +21,23 @@
 ## Plus tard (ne pas commencer)
 - [ ] Mods.
 
-## Mise en forme (plus tard, mot-clé `FORME`)
+## Mise en forme (mot-clé `FORME`)
+
+### Groupes d'outils (ordre de travail)
+- [x] 1. Police : police, taille, gras, italique, souligné, barré (`app/forme.py`).
+- [ ] 2. Paragraphe : alignement, interligne, espace avant/après, retrait de 1re ligne.
+- [ ] 3. Rôle du bloc : titre, sous-titre, paragraphe, citation, date, signature.
+- [ ] 4. Page : format, orientation, marges, sauts de page.
+- [ ] 5. En-tête et pied de page : numéros, en-tête, pied.
+- [ ] 6. Mise en page avancée : colonnes, puces, césure, marges en miroir, table des matières.
+- [ ] 7. Modèles : roman, CV, lettre, poème, journal.
 
 ### Commun à tous les documents
 - [ ] Rôle de chaque bloc : titre, sous-titre, paragraphe, citation, date, signature…
 - [ ] Format de page : A4, A5, livre ; portrait ou paysage.
 - [ ] Marges.
-- [ ] Police et taille (texte et titres).
-- [ ] Gras, italique, souligné, barré sur un bloc entier.
+- [x] Police et taille (texte et titres).
+- [x] Gras, italique, souligné, barré sur un bloc entier.
 - [ ] Alignement : gauche, centré, droite, justifié.
 - [ ] Interligne, espace avant et après un paragraphe.
 - [ ] Retrait de première ligne.

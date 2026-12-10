@@ -32,6 +32,9 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | SORTIE | Choix du dossier seulement | `app/fenetre.py` | `choisir_sortie`, rien n'est écrit |
 | FENETRE | Bouton « Annuler le travail » | `app/fenetre.py` | `annuler_travail`, remet tout à zéro, rien n'est sauvegardé |
 | FENETRE | Dossier du code | `app/` | Code de l'application |
+| FORME | Groupe Police (données) | `app/forme.py` | `FormePolice`, `format_qt` |
+| FORME | Barre d'outils Police | `app/fenetre.py` | `creer_barre_police`, `changer`, `appliquer` |
+| FORME | Tests Police | `tests/test_forme.py` | Sans écran |
 | FORME | Liste de la mise en forme | `TODO.md` | Section « Mise en forme » |
 | SUIVI | Dépendances | `requirements.txt` | PySide6 |
 | ECART | Tests (exemples inventés) | `tests/test_lecture.py` | `py -m unittest discover -s tests` |
