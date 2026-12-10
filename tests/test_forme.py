@@ -14,6 +14,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from app.fenetre import RETOUR_INTERNE, Fenetre
+from app.forme import style_liste
 from app.roles import lire_role
 
 TEXTE = "contenue\n[S0001]\nChapitre un\n\n[S0002]\nIl pleuvait\ndepuis l'aube.\n\n[S0003]\nFin.\n"
@@ -246,6 +247,59 @@ class TestPolice(unittest.TestCase):
         self.aller(2)
         self.assertEqual(self.f.choix_role.currentData(), "signature")
         self.assertTrue(self.f.actions_alignement["gauche"].isChecked())
+
+    # ---------- Listes ----------
+
+    def style(self, n):
+        return style_liste(self.f.zone.document().findBlockByNumber(n))
+
+    def selectionner_blocs(self, a, b):
+        doc = self.f.zone.document()
+        c = QTextCursor(doc)
+        c.setPosition(doc.findBlockByNumber(a).position())
+        c.setPosition(doc.findBlockByNumber(b).position() + 1, QTextCursor.MoveMode.KeepAnchor)
+        self.f.zone.setTextCursor(c)
+
+    def test_puces_bascule(self):
+        self.aller(1)
+        self.f.actions_liste["puces"].trigger()
+        self.assertEqual(self.style(1), "puces")
+        self.assertIsNone(self.style(0))
+        self.f.actions_liste["puces"].trigger()
+        self.assertIsNone(self.style(1))
+        self.assertEqual(self.f.zone.document().findBlockByNumber(1).text(), "Il pleuvait" + RETOUR_INTERNE + "depuis l'aube.")
+
+    def test_numeros_sur_plusieurs_paragraphes(self):
+        self.selectionner_blocs(0, 2)
+        self.f.actions_liste["numeros"].trigger()
+        doc = self.f.zone.document()
+        self.assertEqual([self.style(n) for n in range(3)], ["numeros"] * 3)
+        liste = doc.findBlockByNumber(0).textList()
+        self.assertIs(liste, doc.findBlockByNumber(2).textList())
+        self.assertEqual(liste.itemText(doc.findBlockByNumber(2)), "3.")
+        self.assertEqual(doc.findBlockByNumber(0).text(), "Chapitre un")
+
+    def test_passer_des_puces_aux_numeros(self):
+        self.aller(0)
+        self.f.actions_liste["puces"].trigger()
+        self.f.actions_liste["numeros"].trigger()
+        self.assertEqual(self.style(0), "numeros")
+        self.assertFalse(self.f.actions_liste["puces"].isChecked())
+        self.assertTrue(self.f.actions_liste["numeros"].isChecked())
+
+    def test_barre_suit_la_liste(self):
+        self.aller(2)
+        self.f.actions_liste["puces"].trigger()
+        self.aller(0)
+        self.assertFalse(self.f.actions_liste["puces"].isChecked())
+        self.aller(2)
+        self.assertTrue(self.f.actions_liste["puces"].isChecked())
+
+    def test_role_garde_la_liste(self):
+        self.aller(1)
+        self.f.actions_liste["numeros"].trigger()
+        self.choisir_role("citation")
+        self.assertEqual(self.style(1), "numeros")
 
 
 if __name__ == "__main__":

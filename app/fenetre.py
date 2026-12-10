@@ -40,6 +40,10 @@ from app.forme import (
     RETRAIT_MAX,
     TAILLE_MAX,
     TAILLE_MIN,
+    blocs_touches,
+    mettre_en_liste,
+    retirer_liste,
+    style_liste,
     format_paragraphe_partiel,
     format_partiel,
     lire_forme,
@@ -245,6 +249,19 @@ class Fenetre(QMainWindow):
         self.action_nouvelle_page.setCheckable(True)
         self.action_nouvelle_page.toggled.connect(lambda v: self.changer_paragraphe("nouvelle_page", v))
         barre.addAction(self.action_nouvelle_page)
+
+        barre.addSeparator()
+        self.actions_liste = {}
+        for cle, nom, aide in (
+            ("puces", "• Puces", "Liste à puces (re-cliquer pour enlever)"),
+            ("numeros", "1. Numéros", "Liste numérotée (re-cliquer pour enlever)"),
+        ):
+            action = QAction(nom, self)
+            action.setToolTip(aide)
+            action.setCheckable(True)
+            action.toggled.connect(lambda actif, c=cle: self.changer_liste(c, actif))
+            barre.addAction(action)
+            self.actions_liste[cle] = action
         return barre
 
     def changer_paragraphe(self, champ, valeur):
@@ -266,14 +283,30 @@ class Fenetre(QMainWindow):
         while bloc.isValid():
             c = QTextCursor(bloc)
             garde = lire_paragraphe(bloc.blockFormat()).nouvelle_page  # le rôle garde le saut de page
+            liste = bloc.textList()  # ... et la liste
             fmt = format_bloc_role(cle)
             fmt.merge(format_paragraphe_partiel("nouvelle_page", garde))
+            if liste is not None:
+                fmt.setObjectIndex(liste.objectIndex())
             c.setBlockFormat(fmt)
             c.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
             c.setCharFormat(format_texte_role(cle, self.police_defaut))
             if bloc == dernier:
                 break
             bloc = bloc.next()
+        self.montrer_forme()
+
+    def changer_liste(self, cle, actif):
+        """Met ou enlève puces / numéros sur les paragraphes entiers touchés par la sélection."""
+        if not self.texte_charge or self.maj_barres:
+            return
+        curseur = self.zone.textCursor()
+        curseur.beginEditBlock()
+        if actif:
+            mettre_en_liste(curseur, cle)
+        else:
+            retirer_liste(blocs_touches(curseur))
+        curseur.endEditBlock()
         self.montrer_forme()
 
     # ---------- Mise à jour des barres ----------
@@ -298,6 +331,9 @@ class Fenetre(QMainWindow):
             self.choix_apres.setValue(para.espace_apres)
             self.choix_retrait.setValue(para.retrait)
             self.action_nouvelle_page.setChecked(para.nouvelle_page)
+            style = style_liste(self.zone.textCursor().block())
+            for cle, action in self.actions_liste.items():
+                action.setChecked(cle == style)
         finally:
             self.maj_barres = False
 
