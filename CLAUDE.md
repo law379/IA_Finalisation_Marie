@@ -14,6 +14,7 @@
 1. `TODO.md` : cocher ce qui est fini, noter la suite.
 2. `LEXIQUE.md` : ajouter ou corriger les lignes des éléments créés, déplacés ou renommés.
 3. Avant de donner la commande de fusion ou de pull : vérifier que tous les fichiers concernés sont à jour dans la pull request (`TODO.md`, `LEXIQUE.md`, `CLAUDE.md`, `README.md`, `requirements.txt`, tests). Le dire à l'utilisateur en une ligne.
+4. Pull request : donner d'abord SEULEMENT la commande de test. La commande de fusion vient après la validation du test par l'utilisateur ET après une nouvelle vérification des fichiers de support (point 3).
 
 ## Communication
 - Répondre en français.
@@ -48,7 +49,7 @@
 - Branche principale : `main`. Elle est protégée : pas d'envoi direct, pas de suppression ni de réécriture.
 - Tout changement passe par une branche de travail, puis une pull request vers `main`.
 - L'utilisateur relit et fusionne la pull request lui-même (il est administrateur).
-- Pour chaque pull request, lui donner la commande de fusion avec le bon numéro : `gh pr merge N --merge --admin ; git pull`.
+- Pour chaque pull request, une fois le test validé (voir « Fin de chaque travail », point 4), lui donner la commande de fusion avec le bon numéro : `git switch main ; gh pr merge N --merge --admin ; git pull`.
 - Après la fusion, récupérer chez l'utilisateur : `git pull` (son `main` suit `origin/main`).
 - Aucun mot de passe, chemin local, base de données, info sensible ni nom de personne.
 - Le dossier `exemple/` reste hors du dépôt (`.gitignore`).

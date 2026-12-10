@@ -12,11 +12,12 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from PySide6.QtGui import QPageLayout, QTextCursor, QTextFormat
-from PySide6.QtPrintSupport import QPrinter
+from PySide6.QtCore import Qt
+from PySide6.QtPrintSupport import QPrinter, QPrintPreviewWidget
 from PySide6.QtWidgets import QApplication
 
 from app.fenetre import Fenetre
-from app.page import DialogueMiseEnPage, MiseEnPage, elements_de_page, imprimante, imprimer, mise_en_page_qt
+from app.page import DialogueMiseEnPage, MiseEnPage, decalage_miroir_cm, elements_de_page, imprimante, imprimer, mise_en_page_qt, preparer_apercu
 
 TEXTE = "contenue\n[S0001]\nChapitre un\n\n[S0002]\nIl pleuvait.\n\n[S0003]\nChapitre deux\n"
 ORDRE = (
@@ -156,6 +157,67 @@ class TestPage(unittest.TestCase):
         self.assertIn("Mon livre", page2)
         self.assertIn("Page 2", page2)
         self.assertNotIn("Page 1", texte)
+
+    # ---------- Marges en miroir ----------
+
+    def test_decalage_miroir(self):
+        mp = MiseEnPage(gauche=3, droite=2, miroir=True)
+        self.assertEqual(decalage_miroir_cm(mp, 1), 0)
+        self.assertEqual(decalage_miroir_cm(mp, 2), -1)
+        self.assertEqual(decalage_miroir_cm(mp, 3), 0)
+        self.assertEqual(decalage_miroir_cm(MiseEnPage(gauche=3, droite=2), 2), 0)
+
+    def test_dialogue_miroir(self):
+        d = DialogueMiseEnPage(self.f, MiseEnPage())
+        self.assertEqual(d.etiquettes["gauche"].text(), "Marge gauche")
+        d.miroir.setChecked(True)
+        self.assertEqual(d.etiquettes["gauche"].text(), "Marge intérieure")
+        self.assertEqual(d.etiquettes["droite"].text(), "Marge extérieure")
+        self.assertTrue(d.valeur().miroir)
+        self.assertIn("(miroir)", d.valeur().resume())
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "pdftotext absent")
+    def test_pdf_miroir_inverse_les_marges(self):
+        self.aller(2)
+        self.f.action_nouvelle_page.trigger()
+        mp = MiseEnPage(gauche=5, droite=1, miroir=True)
+        with tempfile.TemporaryDirectory() as d:
+            imp = imprimante(mp)
+            imp.setOutputFormat(imp.OutputFormat.PdfFormat)
+            imp.setOutputFileName(os.path.join(d, "a.pdf"))
+            imprimer(self.f.zone.document(), imp, mp)
+            sortie = subprocess.run(["pdftotext", "-bbox", os.path.join(d, "a.pdf"), "-"], capture_output=True, text=True).stdout
+        pages = sortie.split("<page ")[1:]
+        x1 = float(re.search(r'xMin="([0-9.]+)"', pages[0]).group(1))
+        x2 = float(re.search(r'xMin="([0-9.]+)"', pages[1]).group(1))
+        cm = 72 / 2.54
+        self.assertAlmostEqual(x1 / cm, 5, delta=0.3)  # page 1 : intérieur (5 cm) à gauche
+        self.assertAlmostEqual(x2 / cm, 1, delta=0.3)  # page 2 : extérieur (1 cm) à gauche
+
+    def test_saut_sur_le_premier_paragraphe_donne_une_page_1_vide(self):
+        # Voulu : page 1 vide pour une couverture.
+        self.aller(0)
+        self.f.action_nouvelle_page.trigger()
+        with tempfile.TemporaryDirectory() as d:
+            imp = imprimante(self.f.mise_en_page)
+            imp.setOutputFormat(imp.OutputFormat.PdfFormat)
+            imp.setOutputFileName(os.path.join(d, "a.pdf"))
+            self.assertEqual(imprimer(self.f.zone.document(), imp, self.f.mise_en_page), 2)
+
+    def test_apercu_agrandissable_et_vis_a_vis(self):
+        dialogue, imp, vue = preparer_apercu(self.f, self.f.zone.document(), MiseEnPage(miroir=True))
+        self.assertTrue(dialogue.windowFlags() & Qt.WindowType.WindowMaximizeButtonHint)
+        dialogue.show()
+        appli.processEvents()
+        self.assertEqual(vue.viewMode(), QPrintPreviewWidget.ViewMode.FacingPagesView)
+        dialogue.close()
+
+    def test_apercu_sans_miroir_reste_simple(self):
+        dialogue, imp, vue = preparer_apercu(self.f, self.f.zone.document(), MiseEnPage())
+        dialogue.show()
+        appli.processEvents()
+        self.assertEqual(vue.viewMode(), QPrintPreviewWidget.ViewMode.SinglePageView)
+        dialogue.close()
 
 
 if __name__ == "__main__":

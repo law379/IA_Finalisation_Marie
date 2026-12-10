@@ -1,7 +1,7 @@
 # TODO
 
 ## En cours
-- [ ] Ensuite : 6b (Marges en miroir), après accord.
+- [ ] Ensuite : 6c (Table des matières), après accord.
 
 ## À faire
 - [ ] Plus tard : réglages des rôles personnalisables par l'utilisateur (police, taille, retrait, espaces avant/après, alignement…), selon ses goûts.
@@ -34,7 +34,7 @@
 - [x] 5. En-tête et pied de page : numéros, en-tête, pied (`app/page.py`).
 - [ ] 6. Mise en page avancée, en 3 étapes :
   - [x] 6a. Listes : puces et numéros (`app/forme.py`).
-  - [ ] 6b. Marges en miroir (livre).
+  - [x] 6b. Marges en miroir (livre) (`app/page.py`).
   - [ ] 6c. Table des matières (rôles Titre et Sous-titre).
   - Reporté à la sortie (Qt ne sait pas le faire à l'écran) : colonnes, césure, lignes seules en haut ou en bas de page.
 - [ ] 7. Modèles : roman, CV, lettre, poème, journal.
@@ -60,7 +60,7 @@
 - [ ] Chaque chapitre sur une nouvelle page.
 - [ ] Texte justifié, retrait de 1re ligne, pas d'espace entre paragraphes.
 - [ ] Séparateur de scène (ex. ***).
-- [ ] Marges en miroir (pages gauche et droite).
+- [x] Marges en miroir (pages gauche et droite).
 - [ ] Table des matières.
 
 ### CV

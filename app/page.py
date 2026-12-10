@@ -1,4 +1,4 @@
-"""PAGE : groupes 4 et 5 — format, orientation, marges, en-tête, pied de page, aperçu.
+"""PAGE : groupes 4, 5 et 6b — format, orientation, marges (et miroir), en-tête, pied de page, aperçu.
 
 Les réglages de page valent pour tout le document.
 Le saut de page (« Nouvelle page ») est un réglage de paragraphe : voir `app/forme.py`.
@@ -7,9 +7,9 @@ L'en-tête et le pied de page sont des textes de l'utilisateur, pas de Marie.
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QMarginsF, QPointF, QRectF, QSizeF, Qt
+from PySide6.QtCore import QMarginsF, QPointF, QRectF, QSizeF, Qt, QTimer
 from PySide6.QtGui import QGuiApplication, QPageLayout, QPageSize, QPainter
-from PySide6.QtPrintSupport import QPrinter, QPrintPreviewDialog
+from PySide6.QtPrintSupport import QPrinter, QPrintPreviewDialog, QPrintPreviewWidget
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
+    QLabel,
     QLineEdit,
     QRadioButton,
     QVBoxLayout,
@@ -59,6 +60,7 @@ class MiseEnPage:
     numero: str = "aucun"
     style_numero: str = "simple"
     rien_premiere_page: bool = False
+    miroir: bool = False  # livre : gauche = intérieur, droite = extérieur
 
     def resume(self):
         orientation = "paysage" if self.paysage else "portrait"
@@ -68,6 +70,8 @@ class MiseEnPage:
         else:
             texte_marges = f"marges {self.haut:g} / {self.bas:g} / {self.gauche:g} / {self.droite:g} cm"
         texte = f"Page : {self.format}, {orientation}, {texte_marges}".replace(".", ",")
+        if self.miroir:
+            texte += " (miroir)"
         extras = []
         if self.entete:
             extras.append("en-tête")
@@ -113,6 +117,17 @@ def elements_de_page(mp, n, total):
     return places
 
 
+def decalage_miroir_cm(mp, n):
+    """Décalage horizontal de la page n (en cm) pour les marges en miroir.
+
+    Page impaire (à droite dans un livre) : intérieur à gauche, rien à décaler.
+    Page paire (à gauche) : intérieur à droite, le texte se décale de (extérieur - intérieur).
+    """
+    if not mp.miroir or n % 2 == 1:
+        return 0.0
+    return mp.droite - mp.gauche
+
+
 def mise_en_page_qt(mp):
     """QPageLayout de Qt à partir d'une MiseEnPage."""
     if mp.format not in FORMATS:
@@ -139,6 +154,7 @@ def imprimer(document, imp, mp):
     """
     copie = document.clone()
     copie.setDocumentMargin(0)
+    # Un saut de page sur le tout premier paragraphe donne une page 1 vide (couverture) : voulu.
     ecran = QGuiApplication.primaryScreen()
     dpi = ecran.logicalDotsPerInch() if ecran else 96
     zone = imp.pageLayout().paintRect(QPageLayout.Unit.Inch)
@@ -162,6 +178,8 @@ def imprimer(document, imp, mp):
         for n in range(1, total + 1):
             if n > 1:
                 imp.newPage()
+            peintre.save()
+            peintre.translate(QPointF(decalage_miroir_cm(mp, n) / 2.54 * imp.logicalDpiX(), 0))
             # Le texte de la page n
             peintre.save()
             peintre.scale(sx, sy)
@@ -183,18 +201,45 @@ def imprimer(document, imp, mp):
                 }[colonne]
                 peintre.drawText(cadre, int(alignement | Qt.AlignmentFlag.AlignVCenter), texte)
             peintre.restore()
+            peintre.restore()  # décalage miroir
     finally:
         peintre.end()
     return total
 
 
-def montrer_apercu(parent, document, mp):
-    """Ouvre l'aperçu des vraies pages."""
-    # Garder une référence à l'imprimante tant que l'aperçu est ouvert (sinon plantage).
+def preparer_apercu(parent, document, mp):
+    """Fenêtre d'aperçu des vraies pages, grande et redimensionnable.
+
+    Renvoie (dialogue, imprimante, vue) : garder l'imprimante tant que l'aperçu est ouvert (sinon plantage).
+    """
     imp = imprimante(mp)
     dialogue = QPrintPreviewDialog(imp, parent)
     dialogue.setWindowTitle("Aperçu")
+    # Boutons agrandir / réduire, et grande taille de départ.
+    dialogue.setWindowFlags(
+        dialogue.windowFlags() | Qt.WindowType.WindowMinMaxButtonsHint | Qt.WindowType.WindowCloseButtonHint
+    )
+    dialogue.setSizeGripEnabled(True)
+    ecran = QGuiApplication.primaryScreen()
+    if ecran is not None:
+        zone = ecran.availableGeometry()
+        dialogue.resize(int(zone.width() * 0.9), int(zone.height() * 0.9))
     dialogue.paintRequested.connect(lambda p: imprimer(document, p, mp))
+    vue = dialogue.findChild(QPrintPreviewWidget)
+    if mp.miroir and vue is not None:
+        # Pages en vis-à-vis, comme un livre ouvert : page 1 seule à droite, puis 2 | 3, 4 | 5…
+        # Réglé juste après l'ouverture, sinon la fenêtre revient à une seule page.
+        def vis_a_vis():
+            vue.setViewMode(QPrintPreviewWidget.ViewMode.FacingPagesView)
+            vue.fitInView()
+
+        QTimer.singleShot(0, vis_a_vis)
+    return dialogue, imp, vue
+
+
+def montrer_apercu(parent, document, mp):
+    """Ouvre l'aperçu des vraies pages."""
+    dialogue, imp, _ = preparer_apercu(parent, document, mp)
     dialogue.exec()
 
 
@@ -220,6 +265,7 @@ class DialogueMiseEnPage(QDialog):
         orientation.addWidget(self.paysage)
 
         self.marges = {}
+        self.etiquettes = {}
         formulaire = QFormLayout()
         formulaire.addRow("Format", self.choix_format)
         formulaire.addRow("Orientation", orientation)
@@ -227,7 +273,13 @@ class DialogueMiseEnPage(QDialog):
             champ = ChampDecimal(0, MARGE_MAX, 0.1, 2, " cm", nom)
             champ.setValue(getattr(mp, cle))
             self.marges[cle] = champ
-            formulaire.addRow(nom, champ)
+            self.etiquettes[cle] = QLabel(nom)
+            formulaire.addRow(self.etiquettes[cle], champ)
+        self.miroir = QCheckBox("Marges en miroir (livre : intérieur / extérieur)")
+        self.miroir.setChecked(mp.miroir)
+        self.miroir.toggled.connect(self.nommer_marges)
+        formulaire.addRow(self.miroir)
+        self.nommer_marges(mp.miroir)
 
         # En-tête et pied de page
         self.entete = QLineEdit(mp.entete)
@@ -263,6 +315,10 @@ class DialogueMiseEnPage(QDialog):
         plan.addWidget(cadre)
         plan.addWidget(boutons)
 
+    def nommer_marges(self, miroir):
+        self.etiquettes["gauche"].setText("Marge intérieure" if miroir else "Marge gauche")
+        self.etiquettes["droite"].setText("Marge extérieure" if miroir else "Marge droite")
+
     def valeur(self):
         return MiseEnPage(
             format=self.choix_format.currentText(),
@@ -272,5 +328,6 @@ class DialogueMiseEnPage(QDialog):
             numero=self.choix_numero.currentData(),
             style_numero=self.choix_style.currentData(),
             rien_premiere_page=self.rien_premiere.isChecked(),
+            miroir=self.miroir.isChecked(),
             **{cle: champ.value() for cle, champ in self.marges.items()},
         )
