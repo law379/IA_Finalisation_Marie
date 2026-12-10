@@ -1,4 +1,5 @@
-"""PAGE : groupes 4, 5 et 6b — format, orientation, marges (et miroir), en-tête, pied de page, aperçu.
+"""PAGE : groupes 4, 5, 6b, 6c — format, orientation, marges (et miroir), en-tête, pied de page,
+table des matières (voir `app/sommaire.py`), aperçu.
 
 Les réglages de page valent pour tout le document.
 Le saut de page (« Nouvelle page ») est un réglage de paragraphe : voir `app/forme.py`.
@@ -26,6 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.champs import ChampDecimal
+from app.sommaire import PLACES_SOMMAIRE, ajouter_sommaire
 
 # nom affiché : (largeur, hauteur) en cm, en portrait
 FORMATS = {
@@ -61,6 +63,8 @@ class MiseEnPage:
     style_numero: str = "simple"
     rien_premiere_page: bool = False
     miroir: bool = False  # livre : gauche = intérieur, droite = extérieur
+    sommaire: str = "aucun"  # table des matières : aucun, debut, apres_premiere
+    sommaire_titres_seuls: bool = False
 
     def resume(self):
         orientation = "paysage" if self.paysage else "portrait"
@@ -79,6 +83,8 @@ class MiseEnPage:
             extras.append("pied de page")
         if self.numero != "aucun":
             extras.append("numéros " + POSITIONS_NUMERO[self.numero].lower())
+        if self.sommaire != "aucun":
+            extras.append("table des matières " + PLACES_SOMMAIRE[self.sommaire].lower())
         if extras:
             texte += " ; " + ", ".join(extras)
         return texte
@@ -160,6 +166,7 @@ def imprimer(document, imp, mp):
     zone = imp.pageLayout().paintRect(QPageLayout.Unit.Inch)
     page_doc = QSizeF(zone.width() * dpi, zone.height() * dpi)
     copie.setPageSize(page_doc)
+    ajouter_sommaire(copie, mp.sommaire, mp.sommaire_titres_seuls, copie.defaultFont().family())
     total = copie.pageCount()
 
     sx = imp.logicalDpiX() / dpi
@@ -184,7 +191,10 @@ def imprimer(document, imp, mp):
             peintre.save()
             peintre.scale(sx, sy)
             peintre.translate(QPointF(0, -(n - 1) * page_doc.height()))
-            copie.drawContents(peintre, QRectF(QPointF(0, (n - 1) * page_doc.height()), page_doc))
+            # Hauteur - 1 px : un paragraphe qui commence la page suivante est parfois placé
+            # une fraction de pixel trop tôt ; sans cela il serait aussi dessiné (caché) ici.
+            zone_page = QRectF(0, (n - 1) * page_doc.height(), page_doc.width(), page_doc.height() - 1)
+            copie.drawContents(peintre, zone_page)
             peintre.restore()
             # En-tête, pied de page, numéro : au milieu des marges haute et basse
             peintre.save()
@@ -297,6 +307,17 @@ class DialogueMiseEnPage(QDialog):
         self.rien_premiere = QCheckBox("Pas d'en-tête, de pied ni de numéro sur la première page")
         self.rien_premiere.setChecked(mp.rien_premiere_page)
 
+        self.choix_sommaire = QComboBox()
+        for cle, nom in PLACES_SOMMAIRE.items():
+            self.choix_sommaire.addItem(nom, cle)
+        self.choix_sommaire.setCurrentIndex(self.choix_sommaire.findData(mp.sommaire))
+        self.titres_seuls = QCheckBox("Titres seulement (sans les sous-titres)")
+        self.titres_seuls.setChecked(mp.sommaire_titres_seuls)
+        cadre_sommaire = QGroupBox("Table des matières")
+        f3 = QFormLayout(cadre_sommaire)
+        f3.addRow("Place", self.choix_sommaire)
+        f3.addRow(self.titres_seuls)
+
         cadre = QGroupBox("En-tête et pied de page")
         f2 = QFormLayout(cadre)
         f2.addRow("En-tête", self.entete)
@@ -313,6 +334,7 @@ class DialogueMiseEnPage(QDialog):
         plan = QVBoxLayout(self)
         plan.addLayout(formulaire)
         plan.addWidget(cadre)
+        plan.addWidget(cadre_sommaire)
         plan.addWidget(boutons)
 
     def nommer_marges(self, miroir):
@@ -329,5 +351,7 @@ class DialogueMiseEnPage(QDialog):
             style_numero=self.choix_style.currentData(),
             rien_premiere_page=self.rien_premiere.isChecked(),
             miroir=self.miroir.isChecked(),
+            sommaire=self.choix_sommaire.currentData(),
+            sommaire_titres_seuls=self.titres_seuls.isChecked(),
             **{cle: champ.value() for cle, champ in self.marges.items()},
         )
