@@ -1,11 +1,8 @@
 # TODO
 
 ## En cours
-- [ ] Étape 1 — l'utilisateur teste la fenêtre chez lui (`py -m app.fenetre`).
+- [ ] Tester le bouton « Annuler le travail » chez l'utilisateur.
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
-
-## À faire
-- [ ] Bouton « Annuler le travail » : tout remettre à zéro sans sauvegarder, sans relancer la fenêtre.
 
 ## Étape 1 — lecture et contrôle (format : `LEXIQUE.md` → `FINAL`)
 - [x] Fenêtre PySide6.
@@ -25,6 +22,8 @@
 - [ ] Mods.
 
 ## Fait
+- [x] Étape 1 testée chez l'utilisateur : ordre correct, écarts bien signalés.
+- [x] Bouton « Annuler le travail » (`app/fenetre.py`, `annuler_travail`).
 - [x] .gitignore
 - [x] CLAUDE.md, TODO.md, LEXIQUE.md
 - [x] Interface choisie : fenêtre PySide6.

@@ -30,6 +30,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | ENTREE | Tout lire et contrôler | `app/lecture.py` | `charger` → (paragraphes, erreurs) |
 | FENETRE | Fenêtre, boutons Entrée / Sortie | `app/fenetre.py` | Lancer : `py -m app.fenetre` |
 | SORTIE | Choix du dossier seulement | `app/fenetre.py` | `choisir_sortie`, rien n'est écrit |
+| FENETRE | Bouton « Annuler le travail » | `app/fenetre.py` | `annuler_travail`, remet tout à zéro, rien n'est sauvegardé |
 | FENETRE | Dossier du code | `app/` | Code de l'application |
 | SUIVI | Dépendances | `requirements.txt` | PySide6 |
 | ECART | Tests (exemples inventés) | `tests/test_lecture.py` | `py -m unittest discover -s tests` |
