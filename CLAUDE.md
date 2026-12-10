@@ -39,6 +39,7 @@
 - Windows PowerShell 5 : jamais `&&`. Enchaîner avec `;`.
 
 ## Dépôt public
+- Branche principale : `main`. Le travail validé par l'utilisateur y est envoyé.
 - Aucun mot de passe, chemin local, base de données, info sensible ni nom de personne.
 - Le dossier `exemple/` reste hors du dépôt (`.gitignore`).
 
