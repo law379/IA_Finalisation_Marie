@@ -18,8 +18,64 @@
 - [x] Signaler clairement chaque écart. Ne rien réparer.
 
 ## Plus tard (ne pas commencer)
-- [ ] Mise en forme : police, titres, italique, sauts de page.
 - [ ] Mods.
+
+## Mise en forme (plus tard, mot-clé `FORME`)
+
+### Commun à tous les documents
+- [ ] Rôle de chaque bloc : titre, sous-titre, paragraphe, citation, date, signature…
+- [ ] Format de page : A4, A5, livre ; portrait ou paysage.
+- [ ] Marges.
+- [ ] Police et taille (texte et titres).
+- [ ] Gras, italique, souligné, barré sur un bloc entier.
+- [ ] Alignement : gauche, centré, droite, justifié.
+- [ ] Interligne, espace avant et après un paragraphe.
+- [ ] Retrait de première ligne.
+- [ ] Sauts de page.
+- [ ] Numéros de page, en-tête, pied de page.
+- [ ] Coupure des mots en fin de ligne (césure) : oui ou non.
+- [ ] Pas de ligne seule en haut ou en bas de page.
+- [ ] Modèles prêts à l'emploi par type de document.
+- [ ] Format du fichier de sortie (à choisir).
+
+### Roman
+- [ ] Page de titre.
+- [ ] Chaque chapitre sur une nouvelle page.
+- [ ] Texte justifié, retrait de 1re ligne, pas d'espace entre paragraphes.
+- [ ] Séparateur de scène (ex. ***).
+- [ ] Marges en miroir (pages gauche et droite).
+- [ ] Table des matières.
+
+### CV
+- [ ] Une ou deux pages maximum.
+- [ ] Nom et contacts en haut.
+- [ ] Sections avec titres (expérience, formation…).
+- [ ] Listes à puces.
+- [ ] Mise en page en une ou deux colonnes.
+
+### Lettre
+- [ ] Expéditeur en haut à gauche, destinataire à droite.
+- [ ] Lieu et date.
+- [ ] Objet en gras.
+- [ ] Signature en bas à droite.
+- [ ] Tenir sur une page.
+
+### Poème
+- [ ] Retours à la ligne gardés.
+- [ ] Aligné à gauche ou centré, jamais justifié.
+- [ ] Pas de coupure de mots.
+- [ ] Ne pas couper une strophe entre deux pages.
+
+### Journal intime
+- [ ] Date en tête de chaque entrée.
+- [ ] Entrée sur nouvelle page ou séparée par un symbole.
+
+### Autres possibles
+- [ ] Nouvelle, discours, rapport (page de garde, sommaire).
+
+### À décider
+- [ ] Typographie française (espaces avant « ; : ! ? », guillemets « ») : change des caractères, à valider avec l'utilisateur.
+- [ ] Liste ouverte : ajouter en cours de route les éléments utiles.
 
 ## Fait
 - [x] Étape 1 testée chez l'utilisateur : ordre correct, écarts bien signalés.
