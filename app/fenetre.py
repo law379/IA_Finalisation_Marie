@@ -5,6 +5,7 @@ Bouton Sortie : choisir le dossier (rien n'est écrit pour l'instant).
 Bouton Annuler le travail : tout remettre à zéro, sans sauvegarder.
 Barre Police : s'applique à la sélection, ou au paragraphe entier sans sélection.
 Barre Paragraphe : s'applique aux paragraphes entiers touchés par la sélection.
+Rôle (titre, citation…) : réglage de départ pour les paragraphes entiers.
 Affichage : le texte dans l'ordre de lecture, ou la liste des erreurs.
 """
 
@@ -14,6 +15,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QActionGroup, QFont, QTextCursor
 from PySide6.QtWidgets import (
     QApplication,
+    QComboBox,
     QFileDialog,
     QFontComboBox,
     QHBoxLayout,
@@ -36,17 +38,14 @@ from app.forme import (
     RETRAIT_MAX,
     TAILLE_MAX,
     TAILLE_MIN,
-    FormeParagraphe,
-    FormePolice,
-    format_paragraphe,
     format_paragraphe_partiel,
     format_partiel,
-    format_qt,
     lire_forme,
     lire_paragraphe,
 )
 from app.champs import ChampDecimal, ChampEntier
 from app.lecture import charger
+from app.roles import ROLE_DEFAUT, ROLES, format_bloc_role, format_texte_role, lire_role, nom_role
 
 # Retour à la ligne à l'intérieur d'un paragraphe (poème) :
 # garde le paragraphe en un seul bloc d'affichage.
@@ -146,6 +145,15 @@ class Fenetre(QMainWindow):
     def creer_barre_paragraphe(self):
         barre = QToolBar("Paragraphe")
 
+        barre.addWidget(QLabel(" Rôle "))
+        self.choix_role = QComboBox()
+        self.choix_role.setToolTip("Rôle du paragraphe : donne un réglage de départ")
+        for cle in ROLES:
+            self.choix_role.addItem(nom_role(cle), cle)
+        self.choix_role.activated.connect(lambda i: self.appliquer_role(self.choix_role.itemData(i)))
+        barre.addWidget(self.choix_role)
+        barre.addSeparator()
+
         groupe = QActionGroup(self)
         groupe.setExclusive(True)
         self.actions_alignement = {}
@@ -197,6 +205,25 @@ class Fenetre(QMainWindow):
             return
         self.zone.textCursor().mergeBlockFormat(format_paragraphe_partiel(champ, valeur))
 
+    def appliquer_role(self, cle):
+        """Donne un rôle aux paragraphes entiers touchés par la sélection."""
+        if not self.texte_charge or self.maj_barres:
+            return
+        doc = self.zone.document()
+        curseur = self.zone.textCursor()
+        premier = doc.findBlock(curseur.selectionStart())
+        dernier = doc.findBlock(curseur.selectionEnd())
+        bloc = premier
+        while bloc.isValid():
+            c = QTextCursor(bloc)
+            c.setBlockFormat(format_bloc_role(cle))
+            c.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
+            c.setCharFormat(format_texte_role(cle, self.police_defaut))
+            if bloc == dernier:
+                break
+            bloc = bloc.next()
+        self.montrer_forme()
+
     # ---------- Mise à jour des barres ----------
 
     def montrer_forme(self):
@@ -212,6 +239,7 @@ class Fenetre(QMainWindow):
             self.choix_taille.setValue(forme.taille)
             for champ, action in self.actions_style.items():
                 action.setChecked(getattr(forme, champ))
+            self.choix_role.setCurrentIndex(self.choix_role.findData(lire_role(self.zone.textCursor().blockFormat())))
             self.actions_alignement[para.alignement].setChecked(True)
             self.choix_interligne.setValue(para.interligne)
             self.choix_avant.setValue(para.espace_avant)
@@ -258,8 +286,8 @@ class Fenetre(QMainWindow):
 
         self.zone.clear()
         self.police_defaut = self.zone.document().defaultFont().family()
-        depart = format_qt(FormePolice(police=self.police_defaut))
-        para = format_paragraphe(FormeParagraphe())
+        depart = format_texte_role(ROLE_DEFAUT, self.police_defaut)
+        para = format_bloc_role(ROLE_DEFAUT)
         curseur = QTextCursor(self.zone.document())
         for i, p in enumerate(paragraphes):
             if i > 0:

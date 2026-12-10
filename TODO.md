@@ -1,7 +1,7 @@
 # TODO
 
 ## En cours
-- [ ] Ensuite : groupe 3 (Rôle du bloc), après accord.
+- [ ] Ensuite : groupe 4 (Page), après accord.
 
 ## À faire
 - [ ] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
@@ -28,14 +28,14 @@
 ### Groupes d'outils (ordre de travail)
 - [x] 1. Police : police, taille, gras, italique, souligné, barré (`app/forme.py`).
 - [x] 2. Paragraphe : alignement, interligne, espace avant/après, retrait de 1re ligne (`app/forme.py`).
-- [ ] 3. Rôle du bloc : titre, sous-titre, paragraphe, citation, date, signature.
+- [x] 3. Rôle du bloc : titre, sous-titre, paragraphe, citation, date, signature (`app/roles.py`).
 - [ ] 4. Page : format, orientation, marges, sauts de page.
 - [ ] 5. En-tête et pied de page : numéros, en-tête, pied.
 - [ ] 6. Mise en page avancée : colonnes, puces, césure, marges en miroir, table des matières.
 - [ ] 7. Modèles : roman, CV, lettre, poème, journal.
 
 ### Commun à tous les documents
-- [ ] Rôle de chaque bloc : titre, sous-titre, paragraphe, citation, date, signature…
+- [x] Rôle de chaque bloc : titre, sous-titre, paragraphe, citation, date, signature…
 - [ ] Format de page : A4, A5, livre ; portrait ou paysage.
 - [ ] Marges.
 - [x] Police et taille (texte et titres).
