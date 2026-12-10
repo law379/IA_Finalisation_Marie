@@ -59,6 +59,9 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Multisélection avec Ctrl (morceaux) | `app/multiselection.py` | `Morceaux` (`ajouter`, `retirer_a`, `vider`, `curseurs`), `blocs_des_curseurs`, `surlignages` (affichage seulement) |
 | FORME | Souris / clavier de la multisélection | `app/fenetre.py` | `ZoneTexte` : `mousePressEvent`, `mouseReleaseEvent`, `keyPressEvent` (Échap), `garder_selection`, `vider_morceaux` |
 | FORME | Où appliquer un outil | `app/fenetre.py` | `cibles` : morceaux choisis (+ sélection en cours), sinon sélection ou curseur ; un seul pas d'historique |
+| FORME | Styles en cascade (police + taille sous un Titre) | `app/cascade.py` | `regler`, `enlever`, `heriter`, `cascader`, `lire_cascade`, `titres`, `DialogueCascade`, `ErreurCascade` ; gardé dans les paragraphes (propriétés Qt) donc dans le .msb et l'historique |
+| FORME | Bouton « Cascade » | `app/fenetre.py` | `regler_cascade`, `titres_vises` (Ctrl : Titres choisis, sinon tous) ; `appliquer_role` relance `cascader` |
+| FORME | Tests cascade | `tests/test_cascade.py` | Sans écran, exemple inventé |
 | FORME | Liste sur des paragraphes séparés | `app/forme.py` | `mettre_blocs_en_liste` |
 | FORME | Tests multisélection | `tests/test_multiselection.py` | Sans écran, exemple inventé |
 | FORME | Tests Annuler / Rétablir | `tests/test_historique.py` | Sans écran, exemple inventé |

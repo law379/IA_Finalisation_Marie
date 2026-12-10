@@ -29,6 +29,13 @@ py -m app.fenetre
 - Clic simple ou Échap : tout désélectionner.
 - Chaque outil (police, paragraphe, rôle, listes) s'applique à tous les morceaux d'un coup. Un seul Ctrl+Z annule le tout.
 
+## Styles en cascade
+
+- Bouton « Cascade » : choisir une police et une taille pour le texte sous les Titres.
+- Chaque paragraphe (rôle Paragraphe) sous un Titre les prend, jusqu'au Titre suivant. Gras, italique, souligné restent.
+- Un nouveau Titre suit tout seul. Avec Ctrl : seulement sous les Titres choisis.
+- « Enlever la cascade » remet la police et la taille par défaut.
+
 ## Licence
 
 PolyForm Noncommercial 1.0.0 (voir `LICENSE`).
