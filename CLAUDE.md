@@ -41,6 +41,8 @@
 
 ## Dépôt public
 - Branche principale : `main`. Le travail validé par l'utilisateur y est envoyé.
+- Une branche distincte seulement quand c'est nécessaire, en le disant à l'utilisateur.
+- Récupérer chez l'utilisateur : `git pull` (son `main` suit `origin/main`).
 - Aucun mot de passe, chemin local, base de données, info sensible ni nom de personne.
 - Le dossier `exemple/` reste hors du dépôt (`.gitignore`).
 
