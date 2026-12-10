@@ -1,7 +1,8 @@
 # TODO
 
 ## En cours
-- [ ] Ensuite : 7. Modèles (roman, CV, lettre, poème, journal), dans un nouveau fil, après accord.
+- [ ] 7. Modèles : test chez l'utilisateur, puis fusion.
+- [ ] Ensuite : choisir le format de sortie, dans un nouveau fil, après accord.
 
 ## À faire
 - [ ] Plus tard : réglages des rôles personnalisables par l'utilisateur (police, taille, retrait, espaces avant/après, alignement…), selon ses goûts.
@@ -37,7 +38,8 @@
   - [x] 6b. Marges en miroir (livre) (`app/page.py`).
   - [x] 6c. Table des matières (rôles Titre et Sous-titre) (`app/sommaire.py`).
   - Reporté à la sortie (Qt ne sait pas le faire à l'écran) : colonnes, césure, lignes seules en haut ou en bas de page.
-- [ ] 7. Modèles : roman, CV, lettre, poème, journal.
+- [x] 7. Modèles : roman, CV, lettre, poème, journal (`app/modeles.py`, liste « Modèle »).
+  - Hors modèles (ajouterait du texte) : séparateur de scène, page de titre écrite.
 
 ### Commun à tous les documents
 - [x] Rôle de chaque bloc : titre, sous-titre, paragraphe, citation, date, signature…
@@ -52,13 +54,13 @@
 - [x] Numéros de page, en-tête, pied de page.
 - [ ] Coupure des mots en fin de ligne (césure) : oui ou non. → reporté à la sortie.
 - [ ] Pas de ligne seule en haut ou en bas de page. → reporté à la sortie.
-- [ ] Modèles prêts à l'emploi par type de document.
+- [x] Modèles prêts à l'emploi par type de document.
 - [ ] Format du fichier de sortie (à choisir).
 
 ### Roman
 - [ ] Page de titre.
-- [ ] Chaque chapitre sur une nouvelle page.
-- [ ] Texte justifié, retrait de 1re ligne, pas d'espace entre paragraphes.
+- [x] Chaque chapitre (rôle Titre) sur une nouvelle page.
+- [x] Texte justifié, retrait de 1re ligne, pas d'espace entre paragraphes.
 - [ ] Séparateur de scène (ex. ***).
 - [x] Marges en miroir (pages gauche et droite).
 - [x] Table des matières.
@@ -79,13 +81,13 @@
 
 ### Poème
 - [ ] Retours à la ligne gardés.
-- [ ] Aligné à gauche ou centré, jamais justifié.
+- [x] Aligné à gauche ou centré, jamais justifié.
 - [ ] Pas de coupure de mots.
 - [ ] Ne pas couper une strophe entre deux pages.
 
 ### Journal intime
 - [ ] Date en tête de chaque entrée.
-- [ ] Entrée sur nouvelle page ou séparée par un symbole.
+- [x] Entrée sur nouvelle page (rôle Date).
 
 ### Autres possibles
 - [ ] Nouvelle, discours, rapport (page de garde, sommaire).
