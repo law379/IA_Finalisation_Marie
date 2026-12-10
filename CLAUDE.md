@@ -34,7 +34,8 @@
 - Dire à l'utilisateur où chaque nouveau fichier est rangé.
 
 ## Commandes
-- Toujours dans un bloc de code, sur une seule ligne.
+- Toujours dans un bloc de code (avec le bouton copier), sur une seule ligne.
+- Jamais une commande à taper dans une phrase, même pour un rappel : elle est presque invisible.
 - Donner le résultat attendu.
 - Windows PowerShell 5 : jamais `&&`. Enchaîner avec `;`.
 
