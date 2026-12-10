@@ -56,6 +56,11 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Saut de page (« Nouvelle page ») | `app/forme.py` / `app/fenetre.py` | champ `nouvelle_page` ; marque pointillée dans `ZoneTexte` |
 | FORME | Annuler / Rétablir (historique) | `app/historique.py` | `Historique` (100 pas), `etat`, `remettre` ; mise en forme + mise en page, jamais le texte |
 | FORME | Boutons ↶ Annuler / ↷ Rétablir | `app/fenetre.py` | `annuler`, `retablir`, `retenir`, `vider_historique` ; Ctrl+Z, Ctrl+Y, Ctrl+Maj+Z |
+| FORME | Multisélection avec Ctrl (morceaux) | `app/multiselection.py` | `Morceaux` (`ajouter`, `retirer_a`, `vider`, `curseurs`), `blocs_des_curseurs`, `surlignages` (affichage seulement) |
+| FORME | Souris / clavier de la multisélection | `app/fenetre.py` | `ZoneTexte` : `mousePressEvent`, `mouseReleaseEvent`, `keyPressEvent` (Échap), `garder_selection`, `vider_morceaux` |
+| FORME | Où appliquer un outil | `app/fenetre.py` | `cibles` : morceaux choisis (+ sélection en cours), sinon sélection ou curseur ; un seul pas d'historique |
+| FORME | Liste sur des paragraphes séparés | `app/forme.py` | `mettre_blocs_en_liste` |
+| FORME | Tests multisélection | `tests/test_multiselection.py` | Sans écran, exemple inventé |
 | FORME | Tests Annuler / Rétablir | `tests/test_historique.py` | Sans écran, exemple inventé |
 | FORME | Tests Page | `tests/test_page.py` | Sans écran |
 | FORME | Liste « Rôle » | `app/fenetre.py` | `choix_role`, `appliquer_role` |

@@ -8,6 +8,7 @@ Boutons Enregistrer / Ouvrir : fichier de projet .msb (texte de Marie + tous les
 Boutons Mise en page et Aperçu : format, orientation, marges ; vraies pages.
 Liste Modèle : roman, CV, lettre, poème, journal ; règle page et paragraphes d'un coup.
 Barre Police : s'applique à la sélection, ou au paragraphe entier sans sélection.
+Multisélection (Ctrl + glisser) : chaque outil s'applique à tous les morceaux d'un coup, en un seul pas.
 Barre Paragraphe : s'applique aux paragraphes entiers touchés par la sélection.
 Rôle (titre, citation…) : réglage de départ pour les paragraphes entiers.
 Affichage : le texte dans l'ordre de lecture, ou la liste des erreurs.
@@ -56,8 +57,7 @@ from app.forme import (
     RETRAIT_MAX,
     TAILLE_MAX,
     TAILLE_MIN,
-    blocs_touches,
-    mettre_en_liste,
+    mettre_blocs_en_liste,
     retirer_liste,
     style_liste,
     format_paragraphe_partiel,
@@ -69,6 +69,7 @@ from app.champs import ChampDecimal, ChampEntier
 from app.historique import Historique, etat, remettre
 from app.lecture import charger
 from app.modeles import MODELES, appliquer_modele, nom_modele
+from app.multiselection import Morceaux, blocs_des_curseurs, surlignages
 from app.page import DialogueMiseEnPage, MiseEnPage, montrer_apercu
 from app.projet import EXTENSION, ErreurProjet, enregistrer, ouvrir, restaurer_document
 from app.roles import ROLE_DEFAUT, ROLES, format_bloc_role, format_texte_role, lire_role, nom_role
@@ -79,7 +80,63 @@ RETOUR_INTERNE = "\u2028"
 
 
 class ZoneTexte(QTextEdit):
-    """Zone de travail : texte continu, avec une marque visible pour chaque saut de page."""
+    """Zone de travail : texte continu, avec une marque visible pour chaque saut de page.
+
+    Multisélection : Ctrl + glisser ajoute un morceau, Ctrl + clic sur un morceau l'enlève,
+    clic simple ou Échap désélectionne tout.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.morceaux = Morceaux()
+
+    def maj_surlignage(self):
+        self.setExtraSelections(surlignages(self.morceaux, self.document()))
+
+    def vider_morceaux(self):
+        self.morceaux.vider()
+        self.maj_surlignage()
+
+    def garder_selection(self):
+        """Ajoute la sélection actuelle aux morceaux, puis l'efface (le surlignage la montre)."""
+        curseur = self.textCursor()
+        if not curseur.hasSelection():
+            return
+        self.morceaux.ajouter(curseur.selectionStart(), curseur.selectionEnd())
+        curseur.clearSelection()
+        self.setTextCursor(curseur)
+        self.maj_surlignage()
+
+    def mousePressEvent(self, evenement):
+        if evenement.button() == Qt.MouseButton.LeftButton:
+            if evenement.modifiers() & Qt.KeyboardModifier.ControlModifier:
+                position = self.cursorForPosition(evenement.position().toPoint()).position()
+                if self.morceaux.retirer_a(position):
+                    self.maj_surlignage()
+                    evenement.accept()
+                    return
+                self.garder_selection()  # la sélection faite avant Ctrl compte aussi
+            elif self.morceaux:
+                self.vider_morceaux()
+        super().mousePressEvent(evenement)
+
+    def mouseReleaseEvent(self, evenement):
+        super().mouseReleaseEvent(evenement)
+        if (
+            evenement.button() == Qt.MouseButton.LeftButton
+            and evenement.modifiers() & Qt.KeyboardModifier.ControlModifier
+        ):
+            self.garder_selection()
+
+    def keyPressEvent(self, evenement):
+        if evenement.key() == Qt.Key.Key_Escape and (self.morceaux or self.textCursor().hasSelection()):
+            self.vider_morceaux()
+            curseur = self.textCursor()
+            curseur.clearSelection()
+            self.setTextCursor(curseur)
+            evenement.accept()
+            return
+        super().keyPressEvent(evenement)
 
     def paintEvent(self, evenement):
         super().paintEvent(evenement)
@@ -331,7 +388,9 @@ class Fenetre(QMainWindow):
         if not self.texte_charge or self.maj_barres:
             return
         avant = self.etat_actuel()
-        self.zone.textCursor().mergeBlockFormat(format_paragraphe_partiel(champ, valeur))
+        fmt = format_paragraphe_partiel(champ, valeur)
+        for curseur in self.cibles():
+            curseur.mergeBlockFormat(fmt)
         self.zone.viewport().update()
         self.retenir(avant)
 
@@ -340,12 +399,7 @@ class Fenetre(QMainWindow):
         if not self.texte_charge or self.maj_barres:
             return
         avant = self.etat_actuel()
-        doc = self.zone.document()
-        curseur = self.zone.textCursor()
-        premier = doc.findBlock(curseur.selectionStart())
-        dernier = doc.findBlock(curseur.selectionEnd())
-        bloc = premier
-        while bloc.isValid():
+        for bloc in blocs_des_curseurs(self.cibles()):
             c = QTextCursor(bloc)
             garde = lire_paragraphe(bloc.blockFormat()).nouvelle_page  # le rôle garde le saut de page
             liste = bloc.textList()  # ... et la liste
@@ -356,9 +410,6 @@ class Fenetre(QMainWindow):
             c.setBlockFormat(fmt)
             c.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
             c.setCharFormat(format_texte_role(cle, self.police_defaut))
-            if bloc == dernier:
-                break
-            bloc = bloc.next()
         self.retenir(avant)
         self.montrer_forme()
 
@@ -367,13 +418,11 @@ class Fenetre(QMainWindow):
         if not self.texte_charge or self.maj_barres:
             return
         avant = self.etat_actuel()
-        curseur = self.zone.textCursor()
-        curseur.beginEditBlock()
+        blocs = blocs_des_curseurs(self.cibles())
         if actif:
-            mettre_en_liste(curseur, cle)
+            mettre_blocs_en_liste(blocs, cle)
         else:
-            retirer_liste(blocs_touches(curseur))
-        curseur.endEditBlock()
+            retirer_liste(blocs)
         self.retenir(avant)
         self.montrer_forme()
 
@@ -410,12 +459,22 @@ class Fenetre(QMainWindow):
         if not self.texte_charge or self.maj_barres:
             return
         avant = self.etat_actuel()
-        curseur = self.zone.textCursor()
-        if not curseur.hasSelection():
-            curseur.movePosition(QTextCursor.MoveOperation.StartOfBlock)
-            curseur.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
-        curseur.mergeCharFormat(format_partiel(champ, valeur))
+        fmt = format_partiel(champ, valeur)
+        for curseur in self.cibles():
+            if not curseur.hasSelection():
+                curseur.movePosition(QTextCursor.MoveOperation.StartOfBlock)
+                curseur.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
+            curseur.mergeCharFormat(fmt)
         self.retenir(avant)
+
+    def cibles(self):
+        """Où appliquer un outil : les morceaux choisis avec Ctrl (+ la sélection en cours),
+        sinon la sélection ou le curseur. Un seul pas d'historique pour tout le lot."""
+        curseurs = self.zone.morceaux.curseurs(self.zone.document())
+        actuel = self.zone.textCursor()
+        if not curseurs or actuel.hasSelection():
+            curseurs.append(actuel)
+        return curseurs
 
     # ---------- Entrée / affichage ----------
 
@@ -435,6 +494,7 @@ class Fenetre(QMainWindow):
 
     def afficher(self, texte, ordre):
         self.texte_charge = False
+        self.zone.vider_morceaux()
         self.activer_barres(False)
         self.vider_historique()
         self.octets_texte = self.octets_ordre = None
@@ -518,6 +578,7 @@ class Fenetre(QMainWindow):
         restaurer_document(essai, description)
 
         self.texte_charge = False
+        self.zone.vider_morceaux()
         self.zone.clear()
         self.police_defaut = self.zone.document().defaultFont().family()
         remplir(self.zone.document(), paragraphes, self.police_defaut)
@@ -579,6 +640,7 @@ class Fenetre(QMainWindow):
         self.activer_barres(False)
         self.info_entree.setText("Entrée : aucun fichier choisi.")
         self.info_sortie.setText("Sortie : aucun dossier choisi.")
+        self.zone.vider_morceaux()
         self.zone.clear()
         self.vider_historique()
 

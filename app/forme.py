@@ -195,9 +195,15 @@ def retirer_liste(blocs):
 
 def mettre_en_liste(curseur, cle):
     """Met les paragraphes touchés dans une seule liste (puces ou numéros)."""
+    mettre_blocs_en_liste(blocs_touches(curseur), cle)
+
+
+def mettre_blocs_en_liste(blocs, cle):
+    """Met les paragraphes donnés dans une seule liste (puces ou numéros)."""
     if cle not in STYLES_LISTE:
         raise ValueError(f"Style de liste inconnu : {cle}")
-    blocs = blocs_touches(curseur)
+    if not blocs:
+        raise ValueError("Aucun paragraphe à mettre en liste.")
     retirer_liste(blocs)
     fmt = QTextListFormat()
     fmt.setStyle(STYLES_LISTE[cle])
