@@ -4,7 +4,7 @@
 - [x] 7. Modèles : testé et fusionné.
 - [x] Sortie décidée : PDF + ODT + fichier de projet `.msb` (voir « Sortie »).
 - [x] 1. Fichier `.msb` : boutons « Enregistrer » / « Ouvrir » (`app/projet.py`). Fusionné.
-- [x] 2. Annuler / Rétablir (`app/historique.py`). À tester chez l'utilisateur.
+- [x] 2. Annuler / Rétablir (`app/historique.py`). Testé chez l'utilisateur.
 - [ ] Ensuite : 3. Multisélection avec Ctrl, dans un nouveau fil.
 
 ## Ordre conseillé
