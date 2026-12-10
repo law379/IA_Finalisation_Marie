@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QTextCursor
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from app.fenetre import RETOUR_INTERNE, Fenetre
@@ -144,13 +145,13 @@ class TestPolice(unittest.TestCase):
 
     def test_interligne_et_espaces(self):
         self.aller(2)
-        self.f.choix_interligne.setCurrentIndex(self.f.choix_interligne.findData(1.5))
+        self.f.choix_interligne.setValue(1.5)
         self.f.choix_avant.setValue(12)
         self.f.choix_apres.setValue(0)
         self.aller(0)
         self.assertEqual(self.f.choix_avant.value(), 0)
         self.aller(2)
-        self.assertEqual(self.f.choix_interligne.currentData(), 1.5)
+        self.assertEqual(self.f.choix_interligne.value(), 1.5)
         self.assertEqual(self.f.choix_avant.value(), 12)
         self.assertEqual(self.f.choix_apres.value(), 0)
 
@@ -161,6 +162,46 @@ class TestPolice(unittest.TestCase):
         self.f.actions_alignement["justifie"].trigger()
         self.assertEqual(self.format_a(0, 9).fontWeight(), QFont.Weight.Bold)
         self.assertEqual(self.f.zone.document().findBlockByNumber(0).text(), "Chapitre un")
+
+    # ---------- Champs numériques ----------
+
+    def test_retrait_libre_avec_point_ou_virgule(self):
+        self.aller(1)
+        champ = self.f.choix_retrait
+        for saisie, attendu in (("1.3", 1.3), ("0,7", 0.7)):
+            champ.lineEdit().selectAll()
+            QTest.keyClicks(champ, saisie)
+            QTest.keyClick(champ, Qt.Key.Key_Return)
+            self.assertAlmostEqual(champ.value(), attendu)
+            self.assertAlmostEqual(self.bloc(1).textIndent(), attendu * 96 / 2.54, places=3)
+
+    def test_interligne_libre(self):
+        self.aller(0)
+        champ = self.f.choix_interligne
+        champ.lineEdit().selectAll()
+        QTest.keyClicks(champ, "1,8")
+        QTest.keyClick(champ, Qt.Key.Key_Return)
+        self.aller(1)
+        self.aller(0)
+        self.assertAlmostEqual(champ.value(), 1.8)
+
+    def test_fleches_du_clavier(self):
+        self.aller(2)
+        for champ, attendu in (
+            (self.f.choix_taille, 13),
+            (self.f.choix_apres, 9),
+            (self.f.choix_retrait, 0.1),
+            (self.f.choix_interligne, 1.05),
+        ):
+            QTest.keyClick(champ, Qt.Key.Key_Up)
+            self.assertAlmostEqual(champ.value(), attendu)
+            QTest.keyClick(champ, Qt.Key.Key_Down)
+            QTest.keyClick(champ, Qt.Key.Key_Up)
+            self.assertAlmostEqual(champ.value(), attendu)
+        self.aller(0)
+        self.aller(2)
+        self.assertEqual(self.f.choix_taille.value(), 13)
+        self.assertAlmostEqual(self.f.choix_retrait.value(), 0.1)
 
 
 if __name__ == "__main__":

@@ -90,6 +90,7 @@
 - [ ] Liste ouverte : ajouter en cours de route les éléments utiles.
 
 ## Fait
+- [x] Champs numériques : saisie libre (virgule ou point), flèches du clavier ; interligne libre + valeurs rapides.
 - [x] Groupe 2 (Paragraphe) : par défaut gauche, interligne 1, avant 0 pt, après 8 pt, retrait 0 cm.
 - [x] Police sur une partie seulement (sélection à la souris). Sans sélection : paragraphe entier.
 - [x] Groupe 1 (Police) testé chez l'utilisateur : tous les tests OK.

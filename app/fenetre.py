@@ -14,23 +14,24 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QActionGroup, QFont, QTextCursor
 from PySide6.QtWidgets import (
     QApplication,
-    QComboBox,
-    QDoubleSpinBox,
     QFileDialog,
     QFontComboBox,
     QHBoxLayout,
     QLabel,
     QMainWindow,
+    QMenu,
     QPushButton,
-    QSpinBox,
     QTextEdit,
     QToolBar,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
 from app.forme import (
     ESPACE_MAX,
+    INTERLIGNE_MAX,
+    INTERLIGNE_MIN,
     INTERLIGNES,
     RETRAIT_MAX,
     TAILLE_MAX,
@@ -44,6 +45,7 @@ from app.forme import (
     lire_forme,
     lire_paragraphe,
 )
+from app.champs import ChampDecimal, ChampEntier
 from app.lecture import charger
 
 # Retour à la ligne à l'intérieur d'un paragraphe (poème) :
@@ -116,9 +118,7 @@ class Fenetre(QMainWindow):
         self.choix_police.currentFontChanged.connect(lambda f: self.changer("police", f.family()))
         barre.addWidget(self.choix_police)
 
-        self.choix_taille = QSpinBox()
-        self.choix_taille.setRange(TAILLE_MIN, TAILLE_MAX)
-        self.choix_taille.setSuffix(" pt")
+        self.choix_taille = ChampEntier(TAILLE_MIN, TAILLE_MAX, " pt", "Taille de la police")
         self.choix_taille.valueChanged.connect(lambda v: self.changer("taille", v))
         barre.addWidget(self.choix_taille)
 
@@ -160,36 +160,33 @@ class Fenetre(QMainWindow):
 
         barre.addSeparator()
         barre.addWidget(QLabel(" Interligne "))
-        self.choix_interligne = QComboBox()
-        for valeur in INTERLIGNES:
-            self.choix_interligne.addItem(f"{valeur:g}".replace(".", ","), valeur)
-        self.choix_interligne.currentIndexChanged.connect(
-            lambda i: self.changer_paragraphe("interligne", self.choix_interligne.itemData(i))
-        )
+        self.choix_interligne = ChampDecimal(INTERLIGNE_MIN, INTERLIGNE_MAX, 0.05, 2, "", "Interligne (1 = simple)")
+        self.choix_interligne.valueChanged.connect(lambda v: self.changer_paragraphe("interligne", v))
         barre.addWidget(self.choix_interligne)
+        rapides = QToolButton()
+        rapides.setText("▾")
+        rapides.setToolTip("Valeurs courantes")
+        rapides.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QMenu(rapides)
+        for valeur in INTERLIGNES:
+            menu.addAction(f"{valeur:g}".replace(".", ","), lambda v=valeur: self.choix_interligne.setValue(v))
+        rapides.setMenu(menu)
+        barre.addWidget(rapides)
 
         barre.addSeparator()
-        self.choix_avant = QSpinBox()
-        self.choix_apres = QSpinBox()
+        self.choix_avant = ChampEntier(0, ESPACE_MAX, " pt", "Espace avant le paragraphe")
+        self.choix_apres = ChampEntier(0, ESPACE_MAX, " pt", "Espace après le paragraphe")
         for boite, nom, champ in (
-            (self.choix_avant, "Avant", "espace_avant"),
-            (self.choix_apres, "Après", "espace_apres"),
+            (self.choix_avant, " Avant ", "espace_avant"),
+            (self.choix_apres, " Après ", "espace_apres"),
         ):
-            boite.setRange(0, ESPACE_MAX)
-            boite.setPrefix(f"{nom} : ")
-            boite.setSuffix(" pt")
-            boite.setToolTip(f"Espace {nom.lower()} le paragraphe")
             boite.valueChanged.connect(lambda v, c=champ: self.changer_paragraphe(c, v))
+            barre.addWidget(QLabel(nom))
             barre.addWidget(boite)
 
         barre.addSeparator()
-        self.choix_retrait = QDoubleSpinBox()
-        self.choix_retrait.setRange(0, RETRAIT_MAX)
-        self.choix_retrait.setSingleStep(0.25)
-        self.choix_retrait.setDecimals(2)
-        self.choix_retrait.setPrefix("Retrait : ")
-        self.choix_retrait.setSuffix(" cm")
-        self.choix_retrait.setToolTip("Retrait de la première ligne")
+        barre.addWidget(QLabel(" Retrait "))
+        self.choix_retrait = ChampDecimal(0, RETRAIT_MAX, 0.1, 2, " cm", "Retrait de la première ligne")
         self.choix_retrait.valueChanged.connect(lambda v: self.changer_paragraphe("retrait", v))
         barre.addWidget(self.choix_retrait)
         return barre
@@ -199,7 +196,6 @@ class Fenetre(QMainWindow):
         if not self.texte_charge or self.maj_barres:
             return
         self.zone.textCursor().mergeBlockFormat(format_paragraphe_partiel(champ, valeur))
-        self.zone.setFocus()
 
     # ---------- Mise à jour des barres ----------
 
@@ -217,7 +213,7 @@ class Fenetre(QMainWindow):
             for champ, action in self.actions_style.items():
                 action.setChecked(getattr(forme, champ))
             self.actions_alignement[para.alignement].setChecked(True)
-            self.choix_interligne.setCurrentIndex(self.choix_interligne.findData(para.interligne))
+            self.choix_interligne.setValue(para.interligne)
             self.choix_avant.setValue(para.espace_avant)
             self.choix_apres.setValue(para.espace_apres)
             self.choix_retrait.setValue(para.retrait)
@@ -233,7 +229,6 @@ class Fenetre(QMainWindow):
             curseur.movePosition(QTextCursor.MoveOperation.StartOfBlock)
             curseur.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
         curseur.mergeCharFormat(format_partiel(champ, valeur))
-        self.zone.setFocus()
 
     # ---------- Entrée / affichage ----------
 
