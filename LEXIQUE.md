@@ -33,9 +33,11 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FENETRE | Bouton « Annuler le travail » | `app/fenetre.py` | `annuler_travail`, remet tout à zéro, rien n'est sauvegardé |
 | FENETRE | Dossier du code | `app/` | Code de l'application |
 | FORME | Groupe Police (données) | `app/forme.py` | `FormePolice`, `format_partiel`, `format_qt`, `lire_forme` |
+| FORME | Groupe Paragraphe (données) | `app/forme.py` | `FormeParagraphe`, `format_paragraphe_partiel`, `format_paragraphe`, `lire_paragraphe` |
+| FORME | Barre d'outils Paragraphe | `app/fenetre.py` | `creer_barre_paragraphe`, `changer_paragraphe` |
 | FORME | Barre d'outils Police | `app/fenetre.py` | `creer_barre_police`, `changer` (sélection ou paragraphe), `montrer_forme` |
 | FORME | Où est stockée la mise en forme | `app/fenetre.py` | Dans le document affiché (`self.zone`), caractère par caractère |
-| FORME | Tests Police | `tests/test_forme.py` | Sans écran |
+| FORME | Tests Police et Paragraphe | `tests/test_forme.py` | Sans écran |
 | FORME | Liste de la mise en forme | `TODO.md` | Section « Mise en forme » |
 | SUIVI | Licence (PolyForm Noncommercial 1.0.0) | `LICENSE` | Texte officiel, non modifié |
 | SUIVI | Présentation du projet | `README.md` | But, lancement, licence |

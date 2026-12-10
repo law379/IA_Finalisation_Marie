@@ -1,7 +1,7 @@
 # TODO
 
 ## En cours
-- [ ] Ensuite : groupe 2 (Paragraphe), après accord.
+- [ ] Ensuite : groupe 3 (Rôle du bloc), après accord.
 
 ## À faire
 - [ ] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
@@ -27,7 +27,7 @@
 
 ### Groupes d'outils (ordre de travail)
 - [x] 1. Police : police, taille, gras, italique, souligné, barré (`app/forme.py`).
-- [ ] 2. Paragraphe : alignement, interligne, espace avant/après, retrait de 1re ligne.
+- [x] 2. Paragraphe : alignement, interligne, espace avant/après, retrait de 1re ligne (`app/forme.py`).
 - [ ] 3. Rôle du bloc : titre, sous-titre, paragraphe, citation, date, signature.
 - [ ] 4. Page : format, orientation, marges, sauts de page.
 - [ ] 5. En-tête et pied de page : numéros, en-tête, pied.
@@ -40,9 +40,9 @@
 - [ ] Marges.
 - [x] Police et taille (texte et titres).
 - [x] Gras, italique, souligné, barré sur un bloc entier.
-- [ ] Alignement : gauche, centré, droite, justifié.
-- [ ] Interligne, espace avant et après un paragraphe.
-- [ ] Retrait de première ligne.
+- [x] Alignement : gauche, centré, droite, justifié.
+- [x] Interligne, espace avant et après un paragraphe.
+- [x] Retrait de première ligne.
 - [ ] Sauts de page.
 - [ ] Numéros de page, en-tête, pied de page.
 - [ ] Coupure des mots en fin de ligne (césure) : oui ou non.
@@ -90,6 +90,7 @@
 - [ ] Liste ouverte : ajouter en cours de route les éléments utiles.
 
 ## Fait
+- [x] Groupe 2 (Paragraphe) : par défaut gauche, interligne 1, avant 0 pt, après 8 pt, retrait 0 cm.
 - [x] Police sur une partie seulement (sélection à la souris). Sans sélection : paragraphe entier.
 - [x] Groupe 1 (Police) testé chez l'utilisateur : tous les tests OK.
 - [x] Étape 1 testée chez l'utilisateur : ordre correct, écarts bien signalés.

@@ -4,15 +4,18 @@ Bouton Entrée : choisir le texte puis l'ordre.
 Bouton Sortie : choisir le dossier (rien n'est écrit pour l'instant).
 Bouton Annuler le travail : tout remettre à zéro, sans sauvegarder.
 Barre Police : s'applique à la sélection, ou au paragraphe entier sans sélection.
+Barre Paragraphe : s'applique aux paragraphes entiers touchés par la sélection.
 Affichage : le texte dans l'ordre de lecture, ou la liste des erreurs.
 """
 
 import sys
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction, QFont, QTextBlockFormat, QTextCursor
+from PySide6.QtGui import QAction, QActionGroup, QFont, QTextCursor
 from PySide6.QtWidgets import (
     QApplication,
+    QComboBox,
+    QDoubleSpinBox,
     QFileDialog,
     QFontComboBox,
     QHBoxLayout,
@@ -26,13 +29,26 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from app.forme import TAILLE_MAX, TAILLE_MIN, FormePolice, format_partiel, format_qt, lire_forme
+from app.forme import (
+    ESPACE_MAX,
+    INTERLIGNES,
+    RETRAIT_MAX,
+    TAILLE_MAX,
+    TAILLE_MIN,
+    FormeParagraphe,
+    FormePolice,
+    format_paragraphe,
+    format_paragraphe_partiel,
+    format_partiel,
+    format_qt,
+    lire_forme,
+    lire_paragraphe,
+)
 from app.lecture import charger
 
 # Retour à la ligne à l'intérieur d'un paragraphe (poème) :
 # garde le paragraphe en un seul bloc d'affichage.
-RETOUR_INTERNE = " "
-ESPACE_ENTRE_PARAGRAPHES = 12
+RETOUR_INTERNE = "\u2028"
 
 
 class Fenetre(QMainWindow):
@@ -42,6 +58,7 @@ class Fenetre(QMainWindow):
         self.resize(900, 700)
         self.dossier_sortie = None
         self.texte_charge = False
+        self.maj_barres = False
         self.police_defaut = ""
 
         self.bouton_entree = QPushButton("Entrée")
@@ -57,6 +74,7 @@ class Fenetre(QMainWindow):
         self.info_sortie.setWordWrap(True)
 
         self.barre_police = self.creer_barre_police()
+        self.barre_paragraphe = self.creer_barre_paragraphe()
 
         self.zone = QTextEdit()
         self.zone.setReadOnly(True)
@@ -77,12 +95,17 @@ class Fenetre(QMainWindow):
         plan.addWidget(self.info_entree)
         plan.addWidget(self.info_sortie)
         plan.addWidget(self.barre_police)
+        plan.addWidget(self.barre_paragraphe)
         plan.addWidget(self.zone)
 
         centre = QWidget()
         centre.setLayout(plan)
         self.setCentralWidget(centre)
-        self.barre_police.setEnabled(False)
+        self.activer_barres(False)
+
+    def activer_barres(self, actif):
+        self.barre_police.setEnabled(actif)
+        self.barre_paragraphe.setEnabled(actif)
 
     # ---------- Barre Police ----------
 
@@ -118,24 +141,92 @@ class Fenetre(QMainWindow):
             self.actions_style[champ] = action
         return barre
 
+    # ---------- Barre Paragraphe ----------
+
+    def creer_barre_paragraphe(self):
+        barre = QToolBar("Paragraphe")
+
+        groupe = QActionGroup(self)
+        groupe.setExclusive(True)
+        self.actions_alignement = {}
+        for cle, nom in (("gauche", "Gauche"), ("centre", "Centré"), ("droite", "Droite"), ("justifie", "Justifié")):
+            action = QAction(nom, self)
+            action.setToolTip(f"Aligner : {nom.lower()}")
+            action.setCheckable(True)
+            action.triggered.connect(lambda _=False, c=cle: self.changer_paragraphe("alignement", c))
+            groupe.addAction(action)
+            barre.addAction(action)
+            self.actions_alignement[cle] = action
+
+        barre.addSeparator()
+        barre.addWidget(QLabel(" Interligne "))
+        self.choix_interligne = QComboBox()
+        for valeur in INTERLIGNES:
+            self.choix_interligne.addItem(f"{valeur:g}".replace(".", ","), valeur)
+        self.choix_interligne.currentIndexChanged.connect(
+            lambda i: self.changer_paragraphe("interligne", self.choix_interligne.itemData(i))
+        )
+        barre.addWidget(self.choix_interligne)
+
+        barre.addSeparator()
+        self.choix_avant = QSpinBox()
+        self.choix_apres = QSpinBox()
+        for boite, nom, champ in (
+            (self.choix_avant, "Avant", "espace_avant"),
+            (self.choix_apres, "Après", "espace_apres"),
+        ):
+            boite.setRange(0, ESPACE_MAX)
+            boite.setPrefix(f"{nom} : ")
+            boite.setSuffix(" pt")
+            boite.setToolTip(f"Espace {nom.lower()} le paragraphe")
+            boite.valueChanged.connect(lambda v, c=champ: self.changer_paragraphe(c, v))
+            barre.addWidget(boite)
+
+        barre.addSeparator()
+        self.choix_retrait = QDoubleSpinBox()
+        self.choix_retrait.setRange(0, RETRAIT_MAX)
+        self.choix_retrait.setSingleStep(0.25)
+        self.choix_retrait.setDecimals(2)
+        self.choix_retrait.setPrefix("Retrait : ")
+        self.choix_retrait.setSuffix(" cm")
+        self.choix_retrait.setToolTip("Retrait de la première ligne")
+        self.choix_retrait.valueChanged.connect(lambda v: self.changer_paragraphe("retrait", v))
+        barre.addWidget(self.choix_retrait)
+        return barre
+
+    def changer_paragraphe(self, champ, valeur):
+        """Applique un réglage aux paragraphes entiers touchés par la sélection."""
+        if not self.texte_charge or self.maj_barres:
+            return
+        self.zone.textCursor().mergeBlockFormat(format_paragraphe_partiel(champ, valeur))
+        self.zone.setFocus()
+
+    # ---------- Mise à jour des barres ----------
+
     def montrer_forme(self):
-        """Met la barre à jour selon le texte sous le curseur."""
+        """Met les barres à jour selon l'endroit où est le curseur."""
         if not self.texte_charge:
             return
         forme = lire_forme(self.zone.currentCharFormat(), self.police_defaut)
-        widgets = [self.choix_police, self.choix_taille, *self.actions_style.values()]
-        for w in widgets:
-            w.blockSignals(True)
-        self.choix_police.setCurrentFont(QFont(forme.police))
-        self.choix_taille.setValue(forme.taille)
-        for champ, action in self.actions_style.items():
-            action.setChecked(getattr(forme, champ))
-        for w in widgets:
-            w.blockSignals(False)
+        para = lire_paragraphe(self.zone.textCursor().blockFormat())
+        # Pendant la mise à jour, les changements de la barre ne s'appliquent pas au texte.
+        self.maj_barres = True
+        try:
+            self.choix_police.setCurrentFont(QFont(forme.police))
+            self.choix_taille.setValue(forme.taille)
+            for champ, action in self.actions_style.items():
+                action.setChecked(getattr(forme, champ))
+            self.actions_alignement[para.alignement].setChecked(True)
+            self.choix_interligne.setCurrentIndex(self.choix_interligne.findData(para.interligne))
+            self.choix_avant.setValue(para.espace_avant)
+            self.choix_apres.setValue(para.espace_apres)
+            self.choix_retrait.setValue(para.retrait)
+        finally:
+            self.maj_barres = False
 
     def changer(self, champ, valeur):
         """Applique un outil à la sélection, ou au paragraphe entier sans sélection."""
-        if not self.texte_charge:
+        if not self.texte_charge or self.maj_barres:
             return
         curseur = self.zone.textCursor()
         if not curseur.hasSelection():
@@ -163,7 +254,7 @@ class Fenetre(QMainWindow):
     def afficher(self, texte, ordre):
         paragraphes, erreurs = charger(texte, ordre)
         self.texte_charge = False
-        self.barre_police.setEnabled(False)
+        self.activer_barres(False)
         if erreurs:
             self.zone.setPlainText(
                 "ERREURS — le texte n'est pas affiché :\n\n" + "\n".join(f"• {e}" for e in erreurs)
@@ -173,17 +264,16 @@ class Fenetre(QMainWindow):
         self.zone.clear()
         self.police_defaut = self.zone.document().defaultFont().family()
         depart = format_qt(FormePolice(police=self.police_defaut))
-        espace = QTextBlockFormat()
-        espace.setBottomMargin(ESPACE_ENTRE_PARAGRAPHES)
+        para = format_paragraphe(FormeParagraphe())
         curseur = QTextCursor(self.zone.document())
         for i, p in enumerate(paragraphes):
             if i > 0:
                 curseur.insertBlock()
-            curseur.setBlockFormat(espace)
+            curseur.setBlockFormat(para)
             curseur.insertText(p.replace("\n", RETOUR_INTERNE), depart)
 
         self.texte_charge = True
-        self.barre_police.setEnabled(True)
+        self.activer_barres(True)
         self.zone.moveCursor(QTextCursor.MoveOperation.Start)
         self.montrer_forme()
 
@@ -196,7 +286,7 @@ class Fenetre(QMainWindow):
     def annuler_travail(self):
         self.dossier_sortie = None
         self.texte_charge = False
-        self.barre_police.setEnabled(False)
+        self.activer_barres(False)
         self.info_entree.setText("Entrée : aucun fichier choisi.")
         self.info_sortie.setText("Sortie : aucun dossier choisi.")
         self.zone.clear()

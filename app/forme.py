@@ -1,13 +1,15 @@
 """FORME : outils de mise en forme.
 
 Groupe 1 — Police : police, taille, gras, italique, souligné, barré.
-Une forme s'applique à une sélection, ou au paragraphe entier s'il n'y a pas
+Groupe 2 — Paragraphe : alignement, interligne, espaces, retrait (plus bas).
+Une forme de police s'applique à une sélection, ou au paragraphe entier s'il n'y a pas
 de sélection. Le texte n'est jamais modifié.
 """
 
 from dataclasses import dataclass
 
-from PySide6.QtGui import QFont, QTextCharFormat
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont, QTextBlockFormat, QTextCharFormat, QTextFormat
 
 TAILLE_DEFAUT = 12
 TAILLE_MIN = 6
@@ -66,3 +68,72 @@ def lire_forme(fmt, police_defaut):
         souligne=fmt.fontUnderline(),
         barre=fmt.fontStrikeOut(),
     )
+
+
+# ---------- Groupe 2 — Paragraphe ----------
+# Alignement, interligne, espace avant et après (pt), retrait de 1re ligne (cm).
+# S'applique aux paragraphes entiers touchés par la sélection.
+
+ALIGNEMENTS = {
+    "gauche": Qt.AlignmentFlag.AlignLeft,
+    "centre": Qt.AlignmentFlag.AlignHCenter,
+    "droite": Qt.AlignmentFlag.AlignRight,
+    "justifie": Qt.AlignmentFlag.AlignJustify,
+}
+INTERLIGNES = (1.0, 1.15, 1.5, 2.0)
+ESPACE_MAX = 72  # pt
+RETRAIT_MAX = 5.0  # cm
+CHAMPS_PARAGRAPHE = ("alignement", "interligne", "espace_avant", "espace_apres", "retrait")
+
+# Les valeurs choisies sont gardées telles quelles dans le paragraphe,
+# pour les relire sans arrondi.
+_PROPRIETES = {champ: QTextFormat.Property.UserProperty + 1 + i for i, champ in enumerate(CHAMPS_PARAGRAPHE)}
+_PX_PAR_PT = 96 / 72
+_PX_PAR_CM = 96 / 2.54
+
+
+@dataclass
+class FormeParagraphe:
+    """Réglages d'un paragraphe (groupe Paragraphe)."""
+
+    alignement: str = "gauche"
+    interligne: float = 1.0
+    espace_avant: int = 0  # pt
+    espace_apres: int = 8  # pt
+    retrait: float = 0.0  # cm
+
+
+def format_paragraphe_partiel(champ, valeur):
+    """Format de paragraphe Qt qui ne change qu'un seul réglage."""
+    f = QTextBlockFormat()
+    if champ == "alignement":
+        f.setAlignment(ALIGNEMENTS[valeur])
+    elif champ == "interligne":
+        f.setLineHeight(valeur * 100, QTextBlockFormat.LineHeightTypes.ProportionalHeight.value)
+    elif champ == "espace_avant":
+        f.setTopMargin(valeur * _PX_PAR_PT)
+    elif champ == "espace_apres":
+        f.setBottomMargin(valeur * _PX_PAR_PT)
+    elif champ == "retrait":
+        f.setTextIndent(valeur * _PX_PAR_CM)
+    else:
+        raise ValueError(f"Réglage de paragraphe inconnu : {champ}")
+    f.setProperty(_PROPRIETES[champ], valeur)
+    return f
+
+
+def format_paragraphe(forme):
+    """Format de paragraphe Qt complet à partir d'une FormeParagraphe."""
+    f = QTextBlockFormat()
+    for champ in CHAMPS_PARAGRAPHE:
+        f.merge(format_paragraphe_partiel(champ, getattr(forme, champ)))
+    return f
+
+
+def lire_paragraphe(fmt):
+    """FormeParagraphe à partir d'un format de paragraphe Qt."""
+    forme = FormeParagraphe()
+    for champ, prop in _PROPRIETES.items():
+        if fmt.hasProperty(prop):
+            setattr(forme, champ, fmt.property(prop))
+    return forme

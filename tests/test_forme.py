@@ -1,4 +1,4 @@
-"""Tests du groupe Police avec un exemple inventé (sans écran)."""
+"""Tests des groupes Police et Paragraphe avec un exemple inventé (sans écran)."""
 
 import os
 import sys
@@ -8,6 +8,7 @@ import unittest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QTextCursor
 from PySide6.QtWidgets import QApplication
 
@@ -111,6 +112,55 @@ class TestPolice(unittest.TestCase):
         self.assertFalse(self.f.texte_charge)
         self.assertFalse(self.f.barre_police.isEnabled())
         self.assertTrue(self.f.zone.document().isEmpty())
+
+    # ---------- Paragraphe ----------
+
+    def bloc(self, n):
+        return self.f.zone.document().findBlockByNumber(n).blockFormat()
+
+    def test_centre_un_paragraphe(self):
+        self.aller(1)
+        self.f.actions_alignement["centre"].trigger()
+        self.assertEqual(self.bloc(1).alignment() & Qt.AlignmentFlag.AlignHCenter, Qt.AlignmentFlag.AlignHCenter)
+        self.assertNotEqual(self.bloc(0).alignment() & Qt.AlignmentFlag.AlignHCenter, Qt.AlignmentFlag.AlignHCenter)
+
+    def test_un_seul_alignement_coche(self):
+        self.aller(1)
+        self.f.actions_alignement["droite"].trigger()
+        self.aller(0)
+        coches = [k for k, a in self.f.actions_alignement.items() if a.isChecked()]
+        self.assertEqual(coches, ["gauche"])
+
+    def test_selection_sur_deux_paragraphes(self):
+        doc = self.f.zone.document()
+        c = QTextCursor(doc)
+        c.setPosition(doc.findBlockByNumber(0).position() + 3)
+        c.setPosition(doc.findBlockByNumber(1).position() + 3, QTextCursor.MoveMode.KeepAnchor)
+        self.f.zone.setTextCursor(c)
+        self.f.choix_retrait.setValue(1.25)
+        self.assertGreater(self.bloc(0).textIndent(), 0)
+        self.assertGreater(self.bloc(1).textIndent(), 0)
+        self.assertEqual(self.bloc(2).textIndent(), 0)
+
+    def test_interligne_et_espaces(self):
+        self.aller(2)
+        self.f.choix_interligne.setCurrentIndex(self.f.choix_interligne.findData(1.5))
+        self.f.choix_avant.setValue(12)
+        self.f.choix_apres.setValue(0)
+        self.aller(0)
+        self.assertEqual(self.f.choix_avant.value(), 0)
+        self.aller(2)
+        self.assertEqual(self.f.choix_interligne.currentData(), 1.5)
+        self.assertEqual(self.f.choix_avant.value(), 12)
+        self.assertEqual(self.f.choix_apres.value(), 0)
+
+    def test_paragraphe_ne_touche_pas_police_ni_texte(self):
+        self.selectionner(0, 9, 11)
+        self.f.actions_style["gras"].setChecked(True)
+        self.aller(0)
+        self.f.actions_alignement["justifie"].trigger()
+        self.assertEqual(self.format_a(0, 9).fontWeight(), QFont.Weight.Bold)
+        self.assertEqual(self.f.zone.document().findBlockByNumber(0).text(), "Chapitre un")
 
 
 if __name__ == "__main__":
