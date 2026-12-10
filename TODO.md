@@ -1,8 +1,29 @@
 # TODO
 
 ## En cours
-- [ ] 7. Modèles : test chez l'utilisateur, puis fusion.
-- [ ] Ensuite : choisir le format de sortie, dans un nouveau fil, après accord.
+- [x] 7. Modèles : testé et fusionné.
+- [x] Sortie décidée : PDF + ODT + fichier de projet `.msb` (voir « Sortie »).
+- [ ] Ensuite : suivre l'ordre conseillé ci-dessous, un chantier par fil.
+
+## Ordre conseillé
+1. Fichier `.msb` : on ne perd plus le travail. C'est la base du reste.
+2. Annuler / Rétablir (voir « À faire »).
+3. Multisélection avec Ctrl.
+4. Styles en cascade.
+5. Sortie PDF (Qt sait déjà le faire).
+6. Sortie ODT, avec colonnes, césure, lignes seules.
+7. Mode CSS, avec les Mods (le plus gros).
+
+## Sortie (mot-clé `SORTIE`)
+- [ ] PDF.
+- [ ] ODT (LibreOffice). Pas de .docx.
+- [ ] Fichier de projet `.msb` : garde le texte de Marie intact et tous les réglages, pour rouvrir le travail plus tard.
+- [ ] Rattachés à la sortie : colonnes, césure, lignes seules en haut ou en bas de page.
+
+## Idées à venir
+- [ ] Multisélection avec Ctrl : choisir plusieurs morceaux (mot, phrase, bloc) et leur donner le même réglage d'un coup (ex. tous les titres).
+- [ ] Styles en cascade : tout le texte sous un Titre prend la police et la taille réglées par l'utilisateur.
+- [ ] Mode CSS, à activer ou désactiver, pour régler la mise en forme. Rattaché aux Mods.
 
 ## À faire
 - [ ] Annuler / Rétablir les choix de mise en forme (Ctrl+Z / Ctrl+Y). Mise en forme seulement, jamais le texte. Rétablir : à confirmer.
@@ -56,7 +77,7 @@
 - [ ] Coupure des mots en fin de ligne (césure) : oui ou non. → reporté à la sortie.
 - [ ] Pas de ligne seule en haut ou en bas de page. → reporté à la sortie.
 - [x] Modèles prêts à l'emploi par type de document.
-- [ ] Format du fichier de sortie (à choisir).
+- [x] Format du fichier de sortie : PDF + ODT + `.msb` (voir « Sortie »).
 
 ### Roman
 - [ ] Page de titre.

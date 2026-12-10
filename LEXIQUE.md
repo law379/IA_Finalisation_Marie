@@ -30,6 +30,8 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | ENTREE | Tout lire et contrôler | `app/lecture.py` | `charger` → (paragraphes, erreurs) |
 | FENETRE | Fenêtre, boutons Entrée / Sortie | `app/fenetre.py` | Lancer : `py -m app.fenetre` |
 | SORTIE | Choix du dossier seulement | `app/fenetre.py` | `choisir_sortie`, rien n'est écrit |
+| SORTIE | Formats décidés (PDF, ODT, `.msb`) | `TODO.md` | Section « Sortie », pas encore codé |
+| SUIVI | Idées à venir et ordre des chantiers | `TODO.md` | Sections « Idées à venir » et « Ordre conseillé » |
 | FENETRE | Bouton « Annuler le travail » | `app/fenetre.py` | `annuler_travail`, remet tout à zéro, rien n'est sauvegardé |
 | FENETRE | Dossier du code | `app/` | Code de l'application |
 | FORME | Groupe Police (données) | `app/forme.py` | `FormePolice`, `format_partiel`, `format_qt`, `lire_forme` |
