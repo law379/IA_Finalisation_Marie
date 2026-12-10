@@ -133,6 +133,18 @@ class TestProjet(unittest.TestCase):
         finally:
             g.close()
 
+    def test_nom_propose(self):
+        self.assertEqual(self.f.chemin_projet, os.path.join(self.dossier.name, "t.msb"))
+        self.enregistrer()
+        g = Fenetre()
+        try:
+            g.charger_projet(self.msb)
+            self.assertEqual(g.chemin_projet, self.msb)  # garde le nom du fichier ouvert
+        finally:
+            g.close()
+        self.f.annuler_travail()
+        self.assertEqual(self.f.chemin_projet, "")
+
     def test_enregistrer_desactive_sans_texte(self):
         self.assertTrue(self.f.bouton_enregistrer.isEnabled())
         self.f.annuler_travail()

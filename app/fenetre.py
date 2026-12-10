@@ -103,6 +103,7 @@ class Fenetre(QMainWindow):
         self.police_defaut = ""
         self.octets_texte = None  # fichiers de Marie, gardés tels quels pour le .msb
         self.octets_ordre = None
+        self.chemin_projet = ""  # nom proposé par « Enregistrer » (modifiable)
 
         self.bouton_entree = QPushButton("Entrée")
         self.bouton_sortie = QPushButton("Sortie")
@@ -414,6 +415,7 @@ class Fenetre(QMainWindow):
         self.police_defaut = self.zone.document().defaultFont().family()
         remplir(self.zone.document(), paragraphes, self.police_defaut)
         self.octets_texte, self.octets_ordre = octets_texte, octets_ordre
+        self.chemin_projet = os.path.splitext(texte)[0] + EXTENSION
         self.texte_charge = True
         self.activer_barres(True)
         self.zone.moveCursor(QTextCursor.MoveOperation.Start)
@@ -425,7 +427,7 @@ class Fenetre(QMainWindow):
         if not self.texte_charge or self.octets_texte is None:
             return
         chemin, _ = QFileDialog.getSaveFileName(
-            self, "Enregistrer le travail", "", f"Projet Finalisation Marie (*{EXTENSION})"
+            self, "Enregistrer le travail", self.chemin_projet, f"Projet Finalisation Marie (*{EXTENSION})"
         )
         if not chemin:
             return
@@ -436,11 +438,12 @@ class Fenetre(QMainWindow):
         except OSError as e:
             QMessageBox.critical(self, "Enregistrement impossible", str(e))
             return
+        self.chemin_projet = chemin
         QMessageBox.information(self, "Enregistré", f"Travail enregistré :\n{chemin}")
 
     def ouvrir_projet(self):
         chemin, _ = QFileDialog.getOpenFileName(
-            self, "Ouvrir un travail", "", f"Projet Finalisation Marie (*{EXTENSION})"
+            self, "Ouvrir un travail", "", f"Projet Finalisation Marie (*{EXTENSION});;Tous les fichiers (*)"
         )
         if not chemin:
             return
@@ -479,6 +482,7 @@ class Fenetre(QMainWindow):
         self.octets_texte, self.octets_ordre = octets_texte, octets_ordre
         self.mise_en_page = page
         self.info_page.setText(page.resume())
+        self.chemin_projet = chemin
         self.info_entree.setText(f"Entrée : projet {chemin}")
         self.texte_charge = True
         self.activer_barres(True)
@@ -523,6 +527,7 @@ class Fenetre(QMainWindow):
         self.info_page.setText(self.mise_en_page.resume())
         self.texte_charge = False
         self.octets_texte = self.octets_ordre = None
+        self.chemin_projet = ""
         self.activer_barres(False)
         self.info_entree.setText("Entrée : aucun fichier choisi.")
         self.info_sortie.setText("Sortie : aucun dossier choisi.")
