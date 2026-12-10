@@ -1,0 +1,12 @@
+exemple/
+__pycache__/
+*.pyc
+.venv/
+venv/
+build/
+dist/
+.env
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
