@@ -4,6 +4,9 @@
 - [ ] Étape 1 — l'utilisateur teste la fenêtre chez lui (`py -m app.fenetre`).
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
 
+## À faire
+- [ ] Bouton « Annuler le travail » : tout remettre à zéro sans sauvegarder, sans relancer la fenêtre.
+
 ## Étape 1 — lecture et contrôle (format : `LEXIQUE.md` → `FINAL`)
 - [x] Fenêtre PySide6.
 - [x] Bouton d'entrée : choisir `<nom>_FINAL.txt` et `<nom>_FINAL_order.json`.
