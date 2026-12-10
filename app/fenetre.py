@@ -33,6 +33,8 @@ class Fenetre(QMainWindow):
         self.bouton_sortie = QPushButton("Sortie")
         self.bouton_entree.clicked.connect(self.choisir_entree)
         self.bouton_sortie.clicked.connect(self.choisir_sortie)
+        self.bouton_annuler = QPushButton("Annuler le travail")
+        self.bouton_annuler.clicked.connect(self.annuler_travail)
 
         self.info_entree = QLabel("Entrée : aucun fichier choisi.")
         self.info_sortie = QLabel("Sortie : aucun dossier choisi.")
@@ -45,6 +47,7 @@ class Fenetre(QMainWindow):
         boutons = QHBoxLayout()
         boutons.addWidget(self.bouton_entree)
         boutons.addWidget(self.bouton_sortie)
+        boutons.addWidget(self.bouton_annuler)
         boutons.addStretch()
 
         plan = QVBoxLayout()
@@ -85,6 +88,12 @@ class Fenetre(QMainWindow):
         if dossier:
             self.dossier_sortie = dossier
             self.info_sortie.setText(f"Sortie : {dossier}")
+
+    def annuler_travail(self):
+        self.dossier_sortie = None
+        self.info_entree.setText("Entrée : aucun fichier choisi.")
+        self.info_sortie.setText("Sortie : aucun dossier choisi.")
+        self.zone.clear()
 
 
 def main():
