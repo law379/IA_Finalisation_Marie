@@ -5,6 +5,7 @@
 - [ ] Ensuite : choisir le format de sortie, dans un nouveau fil, après accord.
 
 ## À faire
+- [ ] Annuler / Rétablir les choix de mise en forme (Ctrl+Z / Ctrl+Y). Mise en forme seulement, jamais le texte. Rétablir : à confirmer.
 - [ ] Plus tard : réglages des rôles personnalisables par l'utilisateur (police, taille, retrait, espaces avant/après, alignement…), selon ses goûts.
 - [ ] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
