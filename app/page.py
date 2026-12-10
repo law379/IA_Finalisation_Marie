@@ -8,7 +8,7 @@ L'en-tête et le pied de page sont des textes de l'utilisateur, pas de Marie.
 from dataclasses import dataclass
 
 from PySide6.QtCore import QMarginsF, QPointF, QRectF, QSizeF, Qt
-from PySide6.QtGui import QGuiApplication, QPageLayout, QPageSize, QPainter, QTextCursor, QTextFormat
+from PySide6.QtGui import QGuiApplication, QPageLayout, QPageSize, QPainter
 from PySide6.QtPrintSupport import QPrinter, QPrintPreviewDialog, QPrintPreviewWidget
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -154,12 +154,7 @@ def imprimer(document, imp, mp):
     """
     copie = document.clone()
     copie.setDocumentMargin(0)
-    # Un saut de page sur le tout premier paragraphe ne doit pas créer une page blanche.
-    premier = copie.begin()
-    if premier.blockFormat().pageBreakPolicy() & QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore:
-        fmt = premier.blockFormat()
-        fmt.setPageBreakPolicy(QTextFormat.PageBreakFlag.PageBreak_Auto)
-        QTextCursor(premier).setBlockFormat(fmt)
+    # Un saut de page sur le tout premier paragraphe donne une page 1 vide (couverture) : voulu.
     ecran = QGuiApplication.primaryScreen()
     dpi = ecran.logicalDotsPerInch() if ecran else 96
     zone = imp.pageLayout().paintRect(QPageLayout.Unit.Inch)

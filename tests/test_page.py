@@ -193,15 +193,15 @@ class TestPage(unittest.TestCase):
         self.assertAlmostEqual(x1 / cm, 5, delta=0.3)  # page 1 : intérieur (5 cm) à gauche
         self.assertAlmostEqual(x2 / cm, 1, delta=0.3)  # page 2 : extérieur (1 cm) à gauche
 
-    def test_saut_sur_le_premier_paragraphe_sans_page_blanche(self):
+    def test_saut_sur_le_premier_paragraphe_donne_une_page_1_vide(self):
+        # Voulu : page 1 vide pour une couverture.
         self.aller(0)
         self.f.action_nouvelle_page.trigger()
         with tempfile.TemporaryDirectory() as d:
             imp = imprimante(self.f.mise_en_page)
             imp.setOutputFormat(imp.OutputFormat.PdfFormat)
             imp.setOutputFileName(os.path.join(d, "a.pdf"))
-            self.assertEqual(imprimer(self.f.zone.document(), imp, self.f.mise_en_page), 1)
-        self.assertTrue(self.saut(0))  # le réglage reste dans le document
+            self.assertEqual(imprimer(self.f.zone.document(), imp, self.f.mise_en_page), 2)
 
 
 if __name__ == "__main__":
