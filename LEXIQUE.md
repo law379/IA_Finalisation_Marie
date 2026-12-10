@@ -38,6 +38,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Rôles du bloc (réglages de départ) | `app/roles.py` | `ROLES`, `format_bloc_role`, `format_texte_role`, `lire_role` |
 | FORME | Mise en page (format, orientation, marges) | `app/page.py` | `MiseEnPage`, `DialogueMiseEnPage`, `mise_en_page_qt` |
 | FORME | Aperçu des vraies pages | `app/page.py` | `montrer_apercu`, `imprimer` (dessine page par page, sans marges ni numéros ajoutés par Qt) |
+| FORME | Marges en miroir (livre) | `app/page.py` | Champ `miroir` de `MiseEnPage`, `decalage_miroir_cm` |
 | FORME | En-tête, pied de page, numéros | `app/page.py` | Champs de `MiseEnPage`, `elements_de_page`, `texte_numero` ; réglés dans `DialogueMiseEnPage` |
 | FORME | Saut de page (« Nouvelle page ») | `app/forme.py` / `app/fenetre.py` | champ `nouvelle_page` ; marque pointillée dans `ZoneTexte` |
 | FORME | Tests Page | `tests/test_page.py` | Sans écran |
