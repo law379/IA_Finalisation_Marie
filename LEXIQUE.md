@@ -41,7 +41,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Liste de la mise en forme | `TODO.md` | Section « Mise en forme » |
 | SUIVI | Licence (PolyForm Noncommercial 1.0.0) | `LICENSE` | Texte officiel, non modifié |
 | SUIVI | Présentation du projet | `README.md` | But, lancement, licence |
-| SUIVI | Branche principale | `main` | Travail validé |
+| SUIVI | Branche principale | `main` | Protégée : changements par pull request seulement |
 | SUIVI | Dépendances | `requirements.txt` | PySide6 |
 | ECART | Tests (exemples inventés) | `tests/test_lecture.py` | `py -m unittest discover -s tests` |
 
