@@ -1,7 +1,7 @@
 # TODO
 
 ## En cours
-- [ ] Ensuite : groupe 6 (Mise en page avancée), après accord.
+- [ ] Ensuite : 6b (Marges en miroir), après accord.
 
 ## À faire
 - [ ] Plus tard : réglages des rôles personnalisables par l'utilisateur (police, taille, retrait, espaces avant/après, alignement…), selon ses goûts.
@@ -32,7 +32,11 @@
 - [x] 3. Rôle du bloc : titre, sous-titre, paragraphe, citation, date, signature (`app/roles.py`).
 - [x] 4. Page : format, orientation, marges, sauts de page, aperçu (`app/page.py`).
 - [x] 5. En-tête et pied de page : numéros, en-tête, pied (`app/page.py`).
-- [ ] 6. Mise en page avancée : colonnes, puces, césure, marges en miroir, table des matières.
+- [ ] 6. Mise en page avancée, en 3 étapes :
+  - [x] 6a. Listes : puces et numéros (`app/forme.py`).
+  - [ ] 6b. Marges en miroir (livre).
+  - [ ] 6c. Table des matières (rôles Titre et Sous-titre).
+  - Reporté à la sortie (Qt ne sait pas le faire à l'écran) : colonnes, césure, lignes seules en haut ou en bas de page.
 - [ ] 7. Modèles : roman, CV, lettre, poème, journal.
 
 ### Commun à tous les documents
@@ -46,8 +50,8 @@
 - [x] Retrait de première ligne.
 - [x] Sauts de page.
 - [x] Numéros de page, en-tête, pied de page.
-- [ ] Coupure des mots en fin de ligne (césure) : oui ou non.
-- [ ] Pas de ligne seule en haut ou en bas de page.
+- [ ] Coupure des mots en fin de ligne (césure) : oui ou non. → reporté à la sortie.
+- [ ] Pas de ligne seule en haut ou en bas de page. → reporté à la sortie.
 - [ ] Modèles prêts à l'emploi par type de document.
 - [ ] Format du fichier de sortie (à choisir).
 
@@ -63,8 +67,8 @@
 - [ ] Une ou deux pages maximum.
 - [ ] Nom et contacts en haut.
 - [ ] Sections avec titres (expérience, formation…).
-- [ ] Listes à puces.
-- [ ] Mise en page en une ou deux colonnes.
+- [x] Listes à puces.
+- [ ] Mise en page en une ou deux colonnes. → reporté à la sortie.
 
 ### Lettre
 - [ ] Expéditeur en haut à gauche, destinataire à droite.

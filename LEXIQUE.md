@@ -42,6 +42,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Saut de page (« Nouvelle page ») | `app/forme.py` / `app/fenetre.py` | champ `nouvelle_page` ; marque pointillée dans `ZoneTexte` |
 | FORME | Tests Page | `tests/test_page.py` | Sans écran |
 | FORME | Liste « Rôle » | `app/fenetre.py` | `choix_role`, `appliquer_role` |
+| FORME | Listes (puces, numéros) | `app/forme.py` / `app/fenetre.py` | `mettre_en_liste`, `retirer_liste`, `style_liste` ; boutons `actions_liste`, `changer_liste` |
 | FORME | Barre d'outils Paragraphe | `app/fenetre.py` | `creer_barre_paragraphe`, `changer_paragraphe` |
 | FORME | Barre d'outils Police | `app/fenetre.py` | `creer_barre_police`, `changer` (sélection ou paragraphe), `montrer_forme` |
 | FORME | Où est stockée la mise en forme | `app/fenetre.py` | Dans le document affiché (`self.zone`), caractère par caractère |

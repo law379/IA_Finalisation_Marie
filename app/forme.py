@@ -2,6 +2,7 @@
 
 Groupe 1 — Police : police, taille, gras, italique, souligné, barré.
 Groupe 2 — Paragraphe : alignement, interligne, espaces, retrait (plus bas).
+Groupe 6a — Listes : puces ou numéros (tout en bas).
 Une forme de police s'applique à une sélection, ou au paragraphe entier s'il n'y a pas
 de sélection. Le texte n'est jamais modifié.
 """
@@ -9,7 +10,7 @@ de sélection. Le texte n'est jamais modifié.
 from dataclasses import dataclass
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont, QTextBlockFormat, QTextCharFormat, QTextFormat
+from PySide6.QtGui import QFont, QTextBlockFormat, QTextCharFormat, QTextCursor, QTextFormat, QTextListFormat
 
 TAILLE_DEFAUT = 12
 TAILLE_MIN = 6
@@ -145,3 +146,63 @@ def lire_paragraphe(fmt):
         if fmt.hasProperty(prop):
             setattr(forme, champ, fmt.property(prop))
     return forme
+
+
+# ---------- Groupe 6a — Listes ----------
+# Puces ou numéros affichés à côté du paragraphe. Le texte n'est pas modifié.
+
+STYLES_LISTE = {
+    "puces": QTextListFormat.Style.ListDisc,
+    "numeros": QTextListFormat.Style.ListDecimal,
+}
+
+
+def style_liste(bloc):
+    """« puces », « numeros » ou None pour un paragraphe."""
+    liste = bloc.textList()
+    if liste is None:
+        return None
+    for cle, style in STYLES_LISTE.items():
+        if liste.format().style() == style:
+            return cle
+    return None
+
+
+def blocs_touches(curseur):
+    """Paragraphes entiers touchés par la sélection (ou celui du curseur)."""
+    doc = curseur.document()
+    bloc = doc.findBlock(curseur.selectionStart())
+    dernier = doc.findBlock(curseur.selectionEnd())
+    blocs = []
+    while bloc.isValid():
+        blocs.append(bloc)
+        if bloc == dernier:
+            break
+        bloc = bloc.next()
+    return blocs
+
+
+def retirer_liste(blocs):
+    for bloc in blocs:
+        liste = bloc.textList()
+        if liste is not None:
+            liste.remove(bloc)
+            c = QTextCursor(bloc)
+            fmt = c.blockFormat()
+            fmt.setIndent(0)
+            c.setBlockFormat(fmt)
+
+
+def mettre_en_liste(curseur, cle):
+    """Met les paragraphes touchés dans une seule liste (puces ou numéros)."""
+    if cle not in STYLES_LISTE:
+        raise ValueError(f"Style de liste inconnu : {cle}")
+    blocs = blocs_touches(curseur)
+    retirer_liste(blocs)
+    fmt = QTextListFormat()
+    fmt.setStyle(STYLES_LISTE[cle])
+    if cle == "numeros":
+        fmt.setNumberSuffix(".")
+    liste = QTextCursor(blocs[0]).createList(fmt)
+    for bloc in blocs[1:]:
+        liste.add(bloc)
