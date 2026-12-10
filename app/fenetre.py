@@ -4,6 +4,7 @@ Bouton Entrée : choisir le texte puis l'ordre.
 Bouton Sortie : choisir le dossier (rien n'est écrit pour l'instant).
 Bouton Annuler le travail : tout remettre à zéro, sans sauvegarder.
 Boutons Mise en page et Aperçu : format, orientation, marges ; vraies pages.
+Liste Modèle : roman, CV, lettre, poème, journal ; règle page et paragraphes d'un coup.
 Barre Police : s'applique à la sélection, ou au paragraphe entier sans sélection.
 Barre Paragraphe : s'applique aux paragraphes entiers touchés par la sélection.
 Rôle (titre, citation…) : réglage de départ pour les paragraphes entiers.
@@ -51,6 +52,7 @@ from app.forme import (
 )
 from app.champs import ChampDecimal, ChampEntier
 from app.lecture import charger
+from app.modeles import MODELES, appliquer_modele, nom_modele
 from app.page import DialogueMiseEnPage, MiseEnPage, montrer_apercu
 from app.roles import ROLE_DEFAUT, ROLES, format_bloc_role, format_texte_role, lire_role, nom_role
 
@@ -107,6 +109,12 @@ class Fenetre(QMainWindow):
         self.bouton_apercu = QPushButton("Aperçu")
         self.bouton_apercu.clicked.connect(self.apercu)
         self.bouton_apercu.setEnabled(False)
+        self.choix_modele = QComboBox()
+        self.choix_modele.setToolTip("Modèle : règle d'un coup la page et les paragraphes (texte inchangé)")
+        self.choix_modele.addItem("Modèle…", None)
+        for cle in MODELES:
+            self.choix_modele.addItem(nom_modele(cle), cle)
+        self.choix_modele.activated.connect(lambda i: self.appliquer_modele(self.choix_modele.itemData(i)))
 
         self.info_entree = QLabel("Entrée : aucun fichier choisi.")
         self.info_sortie = QLabel("Sortie : aucun dossier choisi.")
@@ -132,6 +140,7 @@ class Fenetre(QMainWindow):
         boutons.addSpacing(20)
         boutons.addWidget(self.bouton_page)
         boutons.addWidget(self.bouton_apercu)
+        boutons.addWidget(self.choix_modele)
         boutons.addStretch()
 
         plan = QVBoxLayout()
@@ -152,6 +161,9 @@ class Fenetre(QMainWindow):
         self.barre_police.setEnabled(actif)
         self.barre_paragraphe.setEnabled(actif)
         self.bouton_apercu.setEnabled(actif)
+        self.choix_modele.setEnabled(actif)
+        if not actif:
+            self.choix_modele.setCurrentIndex(0)
 
     # ---------- Barre Police ----------
 
@@ -402,6 +414,15 @@ class Fenetre(QMainWindow):
         if dialogue.exec():
             self.mise_en_page = dialogue.valeur()
             self.info_page.setText(self.mise_en_page.resume())
+
+    def appliquer_modele(self, cle):
+        """Applique un modèle à tout le document et à la page."""
+        if not self.texte_charge or cle is None:
+            return
+        self.mise_en_page = appliquer_modele(self.zone.document(), self.mise_en_page, cle)
+        self.info_page.setText(self.mise_en_page.resume())
+        self.zone.viewport().update()
+        self.montrer_forme()
 
     def apercu(self):
         if not self.texte_charge:
