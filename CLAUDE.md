@@ -1,5 +1,10 @@
 # CLAUDE.md — règles de travail
 
+## Vocabulaire
+- « le TODO » = `TODO.md`
+- « les règles » = `CLAUDE.md`
+- « le lexique » = `LEXIQUE.md`
+
 ## Début de chaque session (ordre fixe)
 1. Lire `TODO.md` → section « En cours ».
 2. Chercher le mot-clé du travail dans `LEXIQUE.md` (ex. `ENTREE`, `ORDRE`, `ECART`).
@@ -22,6 +27,7 @@
 ## Erreurs
 - Aucun repli silencieux. Une erreur reste visible et claire.
 - Le texte de Marie n'est jamais corrigé. Seulement ordonné et mis en forme.
+- Format FINAL : voir `LEXIQUE.md`, mot-clé `FINAL`. Ne pas le deviner.
 
 ## Commandes
 - Toujours dans un bloc de code, sur une seule ligne.

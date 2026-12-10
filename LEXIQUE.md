@@ -14,6 +14,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Mise en forme (plus tard) |
 | MOD | Mods (plus tard) |
 | SUIVI | Fichiers de suivi du projet |
+| FINAL | Format des fichiers écrits par Marie |
 
 ## Emplacements
 | Mot-clé | Élément | Fichier | Note |
@@ -23,8 +24,54 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | SUIVI | Index | `LEXIQUE.md` | Ce fichier |
 | SUIVI | Fichiers ignorés | `.gitignore` | `exemple/` exclu |
 
-## Formats d'entrée (confirmés)
-| Mot-clé | Fichier | Format |
-|---|---|---|
-| ENTREE | texte .txt | 1re ligne `contenue`, puis `[S0001]` seul sur sa ligne, puis le paragraphe |
-| ENTREE | order.json | 1re ligne `order` (pas du JSON pur), puis `{"next_sn":"S0002","blocks":[{"id":"S0001","position":1,"status":"active"}]}` |
+## FINAL — format des fichiers (Marie version 546082b)
+
+### Fichiers
+- FINAL : deux fichiers par texte, `texte.txt` et `order.json`.
+- FINAL : téléchargés sous `<nom>_FINAL.txt` et `<nom>_FINAL_order.json`.
+- FINAL : toujours réécrits en entier. Encodage UTF-8 non contrôlé. Fins de ligne Linux.
+
+### texte.txt
+- FINAL : 1re ligne `contenue`.
+- FINAL : chaque bloc = ligne `[S0001]`, puis son texte. Une ligne vide entre deux blocs.
+- FINAL : un bloc = un paragraphe. Retours à la ligne internes gardés (poème). Pas de titre.
+- FINAL ⚠ : l'ordre du fichier n'est PAS l'ordre de lecture. Un ajout va à la fin.
+- FINAL ⚠ : un bloc supprimé reste, son texte devient `deleted`.
+
+### order.json
+- FINAL ⚠ : pas du JSON pur. 1re ligne `order`, JSON à partir de la 2e.
+- FINAL : contient `next_sn` (prochain numéro libre) et `blocks`.
+- FINAL : chaque bloc a `id`, `position`, `status` (`active` ou `deleted`).
+- FINAL : blocs actifs en positions 1 à N, sans trou. Supprimés ensuite.
+- FINAL : un numéro n'est jamais réutilisé. Numéro = `S` + 4 chiffres (max 9 999).
+
+### Règles pour l'application
+- FINAL ⚠ : se fier à `status`, jamais au mot `deleted` (un vrai paragraphe peut le contenir).
+- FINAL : vérifier `contenue` et `order`, mêmes numéros des deux côtés, sans doublon, positions 1 à N.
+
+### Exemple (inventé)
+texte.txt :
+```
+contenue
+[S0001]
+Chapitre un
+
+[S0002]
+deleted
+
+[S0003]
+Fin.
+
+[S0004]
+Il pleuvait depuis l'aube.
+```
+order.json :
+```
+order
+{"next_sn": "S0005", "blocks": [
+ {"id": "S0001", "position": 1, "status": "active"},
+ {"id": "S0004", "position": 2, "status": "active"},
+ {"id": "S0003", "position": 3, "status": "active"},
+ {"id": "S0002", "position": 4, "status": "deleted"}]}
+```
+Ordre de lecture : Chapitre un / Il pleuvait depuis l'aube. / Fin.

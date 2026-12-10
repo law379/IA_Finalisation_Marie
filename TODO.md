@@ -1,16 +1,20 @@
 # TODO
 
 ## En cours
-- [ ] Étape 1 — vérifier le format réel des fichiers d'entrée (texte .txt + order.json).
+- [ ] Étape 1 — confirmer l'interface (PySide6 proposé).
 
-## Étape 1 — lecture et contrôle
-- [ ] Fenêtre PySide6 (interface à confirmer).
-- [ ] Bouton d'entrée : choisir le .txt et order.json.
+## Étape 1 — lecture et contrôle (format : `LEXIQUE.md` → `FINAL`)
+- [ ] Fenêtre (interface à confirmer).
+- [ ] Bouton d'entrée : choisir `<nom>_FINAL.txt` et `<nom>_FINAL_order.json`.
 - [ ] Bouton de sortie : choisir le dossier.
-- [ ] Lire les blocs `[S0001]` du .txt.
-- [ ] Lire order.json (1re ligne `order`, puis le JSON).
+- [ ] Vérifier la 1re ligne `contenue` du .txt.
+- [ ] Vérifier la 1re ligne `order` du .json, puis lire le JSON.
+- [ ] Lire les blocs `[S0001]` du .txt (UTF-8, fins de ligne Linux).
+- [ ] Vérifier : mêmes numéros dans les deux fichiers, sans doublon.
+- [ ] Vérifier : positions des blocs actifs de 1 à N, sans trou.
+- [ ] Ignorer les blocs supprimés selon `status`, jamais selon le mot `deleted`.
 - [ ] Afficher le texte dans l'ordre de `position`.
-- [ ] Signaler clairement : bloc manquant, bloc en trop. Ne rien réparer.
+- [ ] Signaler clairement chaque écart. Ne rien réparer.
 
 ## Plus tard (ne pas commencer)
 - [ ] Mise en forme : police, titres, italique, sauts de page.
@@ -19,3 +23,4 @@
 ## Fait
 - [x] .gitignore
 - [x] CLAUDE.md, TODO.md, LEXIQUE.md
+- [x] Format FINAL vérifié (rapport Marie, version 546082b) → `LEXIQUE.md`
