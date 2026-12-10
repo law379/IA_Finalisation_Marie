@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from lecture import charger
+from app.lecture import charger
 
 
 class Fenetre(QMainWindow):

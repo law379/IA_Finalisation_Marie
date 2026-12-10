@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from lecture import charger
+from app.lecture import charger
 
 TEXTE = (
     "contenue\n[S0001]\nChapitre un\n\n[S0002]\ndeleted\n\n"

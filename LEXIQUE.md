@@ -24,12 +24,13 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | SUIVI | Index | `LEXIQUE.md` | Ce fichier |
 | FENETRE | Interface graphique | PySide6 | Choix confirmé |
 | SUIVI | Fichiers ignorés | `.gitignore` | `exemple/` exclu |
-| ENTREE | Lecture texte / ordre | `lecture.py` | `lire_texte`, `lire_ordre` |
-| ORDRE | Positions 1..N, doublons | `lecture.py` | `verifier_ordre` |
-| ECART | Bloc manquant / en trop | `lecture.py` | `comparer` |
-| ENTREE | Tout lire et contrôler | `lecture.py` | `charger` → (paragraphes, erreurs) |
-| FENETRE | Fenêtre, boutons Entrée / Sortie | `fenetre.py` | Lancer : `py fenetre.py` |
-| SORTIE | Choix du dossier seulement | `fenetre.py` | `choisir_sortie`, rien n'est écrit |
+| ENTREE | Lecture texte / ordre | `app/lecture.py` | `lire_texte`, `lire_ordre` |
+| ORDRE | Positions 1..N, doublons | `app/lecture.py` | `verifier_ordre` |
+| ECART | Bloc manquant / en trop | `app/lecture.py` | `comparer` |
+| ENTREE | Tout lire et contrôler | `app/lecture.py` | `charger` → (paragraphes, erreurs) |
+| FENETRE | Fenêtre, boutons Entrée / Sortie | `app/fenetre.py` | Lancer : `py -m app.fenetre` |
+| SORTIE | Choix du dossier seulement | `app/fenetre.py` | `choisir_sortie`, rien n'est écrit |
+| FENETRE | Dossier du code | `app/` | Code de l'application |
 | SUIVI | Dépendances | `requirements.txt` | PySide6 |
 | ECART | Tests (exemples inventés) | `tests/test_lecture.py` | `py -m unittest discover -s tests` |
 

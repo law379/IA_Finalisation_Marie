@@ -1,7 +1,7 @@
 # TODO
 
 ## En cours
-- [ ] Étape 1 — l'utilisateur teste la fenêtre chez lui (`fenetre.py`).
+- [ ] Étape 1 — l'utilisateur teste la fenêtre chez lui (`py -m app.fenetre`).
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
 
 ## Étape 1 — lecture et contrôle (format : `LEXIQUE.md` → `FINAL`)

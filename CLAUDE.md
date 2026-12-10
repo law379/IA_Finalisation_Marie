@@ -29,6 +29,10 @@
 - Le texte de Marie n'est jamais corrigé. Seulement ordonné et mis en forme.
 - Format FINAL : voir `LEXIQUE.md`, mot-clé `FINAL`. Ne pas le deviner.
 
+## Rangement
+- Ranger les fichiers dans un dossier quand c'est logique (code : `app/`, tests : `tests/`).
+- Dire à l'utilisateur où chaque nouveau fichier est rangé.
+
 ## Commandes
 - Toujours dans un bloc de code, sur une seule ligne.
 - Donner le résultat attendu.
