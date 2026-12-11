@@ -8,7 +8,8 @@
 - [x] 3. Multisélection avec Ctrl (`app/multiselection.py`). Testé chez l'utilisateur.
 - [x] 4. Styles en cascade (`app/cascade.py`, bouton « Cascade »). Testé chez l'utilisateur.
 - [x] 5. Sortie PDF (`app/pdf.py`, bouton « PDF »). Testé chez l'utilisateur.
-- [ ] Ensuite : 6. Sortie ODT, dans un nouveau fil.
+- [x] 6. Sortie ODT (`app/odt.py`, bouton « ODT »), avec colonnes, césure, lignes seules. Testé chez l'utilisateur.
+- [ ] Ensuite : 7. Mode CSS avec les Mods, dans un nouveau fil.
 
 ## Ordre conseillé
 1. Fichier `.msb` : on ne perd plus le travail. C'est la base du reste.
@@ -16,14 +17,14 @@
 3. Multisélection avec Ctrl : fait (`app/multiselection.py`).
 4. Styles en cascade : fait (`app/cascade.py`).
 5. Sortie PDF : fait (`app/pdf.py`).
-6. Sortie ODT, avec colonnes, césure, lignes seules.
+6. Sortie ODT, avec colonnes, césure, lignes seules : fait (`app/odt.py`).
 7. Mode CSS, avec les Mods (le plus gros).
 
 ## Sortie (mot-clé `SORTIE`)
 - [x] PDF : bouton « PDF », même rendu que l'« Aperçu ».
-- [ ] ODT (LibreOffice). Pas de .docx.
+- [x] ODT (LibreOffice) : bouton « ODT ». Pas de .docx.
 - [x] Fichier de projet `.msb` : garde le texte de Marie intact et tous les réglages, pour rouvrir le travail plus tard.
-- [ ] Rattachés à la sortie : colonnes, césure, lignes seules en haut ou en bas de page.
+- [x] Rattachés à la sortie : colonnes, césure, lignes seules en haut ou en bas de page (ODT seulement, réglés dans « Mise en page »).
 
 ## Idées à venir
 - [x] Multisélection avec Ctrl : choisir plusieurs morceaux (mot, phrase, bloc) et leur donner le même réglage d'un coup (ex. tous les titres).
@@ -64,7 +65,7 @@
   - [x] 6a. Listes : puces et numéros (`app/forme.py`).
   - [x] 6b. Marges en miroir (livre) (`app/page.py`).
   - [x] 6c. Table des matières (rôles Titre et Sous-titre) (`app/sommaire.py`).
-  - Reporté à la sortie (Qt ne sait pas le faire à l'écran) : colonnes, césure, lignes seules en haut ou en bas de page.
+  - Fait dans la sortie ODT (Qt ne sait pas le faire à l'écran ni en PDF) : colonnes, césure, lignes seules en haut ou en bas de page.
 - [x] 7. Modèles : roman, CV, lettre, poème, journal (`app/modeles.py`, liste « Modèle »).
   - Hors modèles (ajouterait du texte) : séparateur de scène, page de titre écrite.
 
@@ -79,8 +80,8 @@
 - [x] Retrait de première ligne.
 - [x] Sauts de page.
 - [x] Numéros de page, en-tête, pied de page.
-- [ ] Coupure des mots en fin de ligne (césure) : oui ou non. → reporté à la sortie.
-- [ ] Pas de ligne seule en haut ou en bas de page. → reporté à la sortie.
+- [x] Coupure des mots en fin de ligne (césure) : oui ou non. → ODT seulement.
+- [x] Pas de ligne seule en haut ou en bas de page. → ODT seulement.
 - [x] Modèles prêts à l'emploi par type de document.
 - [x] Format du fichier de sortie : PDF + ODT + `.msb` (voir « Sortie »).
 
@@ -97,7 +98,7 @@
 - [ ] Nom et contacts en haut.
 - [ ] Sections avec titres (expérience, formation…).
 - [x] Listes à puces.
-- [ ] Mise en page en une ou deux colonnes. → reporté à la sortie.
+- [x] Mise en page en une ou deux colonnes. → ODT seulement.
 
 ### Lettre
 - [ ] Expéditeur en haut à gauche, destinataire à droite.
@@ -124,6 +125,7 @@
 - [ ] Liste ouverte : ajouter en cours de route les éléments utiles.
 
 ## Fait
+- [x] Sortie ODT : bouton « ODT » (LibreOffice). Toute la mise en forme ; Titre / Sous-titre = vrais titres ; table des matières avec numéros calculés par LibreOffice ; page 1 vide gardée (saut sur le 1er paragraphe). « Mise en page » → « Sortie ODT seulement » : colonnes (1 à 3, écart 1 cm), césure (français), éviter les lignes seules (par défaut : 1 colonne, pas de césure, lignes seules évitées). Les anciens .msb s'ouvrent (réglages de départ). Fichier provisoire vérifié, erreur claire sinon.
 - [x] Sortie PDF : bouton « PDF ». Même dessin que l'aperçu (toute la mise en forme). Nom proposé : nom du travail en .pdf, dans le dossier de sortie s'il est choisi. Écrit d'abord un fichier provisoire, vérifié, puis mis à la place. Erreur claire sinon (dossier introuvable, fichier ouvert ailleurs, marges trop grandes).
 - [x] Styles en cascade : bouton « Cascade » (police + taille). Paragraphes sous un Titre, jusqu'au Titre suivant ; Sous-titre ne coupe pas. Nouveau Titre : prend la cascade du Titre au-dessus (sinon du dessous). Ctrl : seulement les Titres choisis. Un réglage à la main reste. Un seul pas d'Annuler, gardé dans le .msb.
 - [x] Multisélection : Ctrl + glisser ajoute un morceau, Ctrl + clic l'enlève, clic simple ou Échap vide. Chaque outil s'applique à tous les morceaux, en un seul pas d'Annuler.

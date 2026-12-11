@@ -42,6 +42,13 @@ py -m app.fenetre
 - Nom proposé : nom du travail en `.pdf`, dans le dossier de sortie s'il est choisi.
 - Le texte de Marie n'est jamais modifié. Une erreur d'écriture est affichée clairement.
 
+## Sortie ODT (LibreOffice)
+
+- Bouton « ODT » : écrit un fichier `.odt` pour LibreOffice, avec toute la mise en forme (comme le PDF). Titre et Sous-titre deviennent de vrais titres LibreOffice.
+- En plus, dans « Mise en page » (ODT seulement) : colonnes (1 à 3), césure, éviter les lignes seules en haut ou en bas de page.
+- Table des matières : les numéros de page sont calculés par LibreOffice.
+- Le texte de Marie n'est jamais modifié. Une erreur d'écriture est affichée clairement.
+
 ## Licence
 
 PolyForm Noncommercial 1.0.0 (voir `LICENSE`).

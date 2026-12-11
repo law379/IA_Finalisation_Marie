@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QApplication
 from app.fenetre import Fenetre
 from app.forme import style_liste
 from app.page import MiseEnPage
+from app.projet import AJOUTS_ODT, dict_en_page, page_en_dict
 from app.projet import NOM_ORDRE, NOM_REGLAGES, NOM_TEXTE, ErreurProjet, enregistrer, ouvrir
 
 TEXTE = (
@@ -202,6 +203,21 @@ class TestProjet(unittest.TestCase):
         self.enregistrer()
         self.reglages(lambda r: r["page"].pop("marge_inconnue", None) or r["page"].pop("haut"))
         self.echec("manque")
+
+    def test_ancien_msb_sans_reglages_odt(self):
+        # Un .msb écrit avant la sortie ODT : colonnes, césure, lignes seules prennent leur valeur de départ.
+        ancien = page_en_dict(MiseEnPage(format="A5"))
+        for cle in AJOUTS_ODT:
+            del ancien[cle]
+        self.assertEqual(dict_en_page(ancien), MiseEnPage(format="A5"))
+
+    def test_reglages_odt_gardes(self):
+        mp = MiseEnPage(colonnes=2, cesure=True, eviter_lignes_seules=False)
+        self.assertEqual(dict_en_page(page_en_dict(mp)), mp)
+
+    def test_colonnes_invalides(self):
+        with self.assertRaises(ErreurProjet):
+            dict_en_page(page_en_dict(MiseEnPage(colonnes=9)))
 
     def test_texte_change(self):
         self.travailler()

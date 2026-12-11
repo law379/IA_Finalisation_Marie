@@ -176,6 +176,20 @@ class TestPage(unittest.TestCase):
         self.assertTrue(d.valeur().miroir)
         self.assertIn("(miroir)", d.valeur().resume())
 
+    def test_dialogue_reglages_odt(self):
+        d = DialogueMiseEnPage(self.f, MiseEnPage())
+        v = d.valeur()
+        self.assertEqual((v.colonnes, v.cesure, v.eviter_lignes_seules), (1, False, True))
+        d.colonnes.setValue(2)
+        d.cesure.setChecked(True)
+        d.lignes_seules.setChecked(False)
+        v = d.valeur()
+        self.assertEqual((v.colonnes, v.cesure, v.eviter_lignes_seules), (2, True, False))
+        self.assertIn("2 colonnes (ODT)", v.resume())
+        self.assertIn("césure (ODT)", v.resume())
+        d = DialogueMiseEnPage(self.f, v)
+        self.assertEqual(d.valeur(), v)
+
     @unittest.skipUnless(shutil.which("pdftotext"), "pdftotext absent")
     def test_pdf_miroir_inverse_les_marges(self):
         self.aller(2)
