@@ -150,6 +150,9 @@ def imprimante(mp):
     p = QPrinter(QPrinter.PrinterMode.HighResolution)
     if not p.setPageLayout(mise_en_page_qt(mp)):
         raise ValueError("Mise en page refusée : marges trop grandes pour ce format.")
+    zone = p.pageLayout().paintRect(QPageLayout.Unit.Millimeter)
+    if zone.width() <= 0 or zone.height() <= 0:
+        raise ValueError("Mise en page refusée : marges trop grandes pour ce format.")
     return p
 
 

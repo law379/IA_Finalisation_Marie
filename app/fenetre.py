@@ -76,6 +76,7 @@ from app.lecture import charger
 from app.modeles import MODELES, appliquer_modele, nom_modele
 from app.multiselection import Morceaux, blocs_des_curseurs, surlignages
 from app.page import DialogueMiseEnPage, MiseEnPage, montrer_apercu
+from app.pdf import EXTENSION_PDF, ErreurPdf, exporter_pdf, nom_pdf
 from app.projet import EXTENSION, ErreurProjet, enregistrer, ouvrir, restaurer_document
 from app.roles import ROLE_DEFAUT, ROLES, format_bloc_role, format_texte_role, lire_role, nom_role
 
@@ -213,6 +214,10 @@ class Fenetre(QMainWindow):
         self.bouton_apercu = QPushButton("Aperçu")
         self.bouton_apercu.clicked.connect(self.apercu)
         self.bouton_apercu.setEnabled(False)
+        self.bouton_pdf = QPushButton("PDF")
+        self.bouton_pdf.setToolTip("Écrire le document mis en forme en PDF (comme l'aperçu)")
+        self.bouton_pdf.clicked.connect(self.sortie_pdf)
+        self.bouton_pdf.setEnabled(False)
         self.choix_modele = QComboBox()
         self.choix_modele.setToolTip("Modèle : règle d'un coup la page et les paragraphes (texte inchangé)")
         self.choix_modele.addItem("Modèle…", None)
@@ -253,6 +258,7 @@ class Fenetre(QMainWindow):
         boutons.addSpacing(20)
         boutons.addWidget(self.bouton_page)
         boutons.addWidget(self.bouton_apercu)
+        boutons.addWidget(self.bouton_pdf)
         boutons.addWidget(self.choix_modele)
         boutons.addWidget(self.bouton_cascade)
         boutons.addStretch()
@@ -276,6 +282,7 @@ class Fenetre(QMainWindow):
         self.barre_police.setEnabled(actif)
         self.barre_paragraphe.setEnabled(actif)
         self.bouton_apercu.setEnabled(actif)
+        self.bouton_pdf.setEnabled(actif)
         self.bouton_enregistrer.setEnabled(actif)
         self.choix_modele.setEnabled(actif)
         self.bouton_cascade.setEnabled(actif)
@@ -688,6 +695,22 @@ class Fenetre(QMainWindow):
             montrer_apercu(self, self.zone.document(), self.mise_en_page)
         except ValueError as e:
             QMessageBox.warning(self, "Aperçu impossible", str(e))
+
+    def sortie_pdf(self):
+        """Bouton « PDF » : écrit le document mis en forme, comme l'aperçu."""
+        if not self.texte_charge:
+            return
+        chemin, _ = QFileDialog.getSaveFileName(
+            self, "Écrire le PDF", nom_pdf(self.chemin_projet, self.dossier_sortie), f"PDF (*{EXTENSION_PDF})"
+        )
+        if not chemin:
+            return
+        try:
+            chemin, total = exporter_pdf(self.zone.document(), self.mise_en_page, chemin)
+        except ErreurPdf as e:
+            QMessageBox.critical(self, "PDF impossible", str(e))
+            return
+        QMessageBox.information(self, "PDF écrit", f"PDF écrit ({total} pages) :\n{chemin}")
 
     def annuler_travail(self):
         self.dossier_sortie = None
