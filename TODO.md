@@ -6,14 +6,14 @@
 - [x] 1. Fichier `.msb` : boutons « Enregistrer » / « Ouvrir » (`app/projet.py`). Fusionné.
 - [x] 2. Annuler / Rétablir (`app/historique.py`). Testé chez l'utilisateur.
 - [x] 3. Multisélection avec Ctrl (`app/multiselection.py`). Testé chez l'utilisateur.
-- [ ] 4. Styles en cascade (`app/cascade.py`, bouton « Cascade »). À tester chez l'utilisateur.
+- [x] 4. Styles en cascade (`app/cascade.py`, bouton « Cascade »). Testé chez l'utilisateur.
 - [ ] Ensuite : 5. Sortie PDF, dans un nouveau fil.
 
 ## Ordre conseillé
 1. Fichier `.msb` : on ne perd plus le travail. C'est la base du reste.
 2. Annuler / Rétablir : fait (`app/historique.py`).
 3. Multisélection avec Ctrl : fait (`app/multiselection.py`).
-4. Styles en cascade : fait (`app/cascade.py`), à tester.
+4. Styles en cascade : fait (`app/cascade.py`).
 5. Sortie PDF (Qt sait déjà le faire).
 6. Sortie ODT, avec colonnes, césure, lignes seules.
 7. Mode CSS, avec les Mods (le plus gros).
@@ -31,6 +31,7 @@
 
 ## À faire
 - [ ] Plus tard : réglages des rôles personnalisables par l'utilisateur (police, taille, retrait, espaces avant/après, alignement…), selon ses goûts.
+  - Noté au test de la cascade : le Titre garde la police par défaut, la cascade ne touche que le texte dessous. Pouvoir régler aussi la police du Titre.
 - [ ] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
 
