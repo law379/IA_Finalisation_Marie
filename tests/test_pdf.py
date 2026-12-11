@@ -5,6 +5,7 @@ import re
 import sys
 import tempfile
 import unittest
+import zlib
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -32,15 +33,67 @@ def pages_du_pdf(chemin):
         return len(re.findall(rb"/Type\s*/Page[^s]", f.read()))
 
 
-def texte_du_pdf(chemin):
-    """Texte lu dans le PDF (QtPdf), page par page."""
-    from PySide6.QtPdf import QPdfDocument
+def _cmap(texte):
+    """Table glyphe -> caractères d'une CMap ToUnicode (bfchar et bfrange)."""
+    table = {}
+    for bloc in re.findall(rb"beginbfchar(.*?)endbfchar", texte, re.S):
+        for code, uni in re.findall(rb"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>", bloc):
+            table[int(code, 16)] = bytes.fromhex(uni.decode()).decode("utf-16-be")
+    for bloc in re.findall(rb"beginbfrange(.*?)endbfrange", texte, re.S):
+        for debut, fin, reste in re.findall(rb"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(\[[^\]]*\]|<[0-9A-Fa-f]+>)", bloc):
+            debut, fin = int(debut, 16), int(fin, 16)
+            if reste.startswith(b"["):
+                valeurs = re.findall(rb"<([0-9A-Fa-f]+)>", reste)
+                for i, uni in enumerate(valeurs):
+                    table[debut + i] = bytes.fromhex(uni.decode()).decode("utf-16-be")
+            else:
+                base = int(reste[1:-1], 16)
+                for i in range(fin - debut + 1):
+                    table[debut + i] = chr(base + i)
+    return table
 
-    doc = QPdfDocument()
-    doc.load(chemin)
-    textes = [doc.getAllText(i).text() for i in range(doc.pageCount())]
-    doc.close()
-    return textes
+
+def texte_du_pdf(chemin):
+    """Texte lu dans le PDF, page par page, sans outil extérieur (même résultat sous Windows et Linux).
+
+    Le PDF de Qt écrit chaque glyphe avec « /Fnn taille Tf » et « <code> Tj » ; la police /Fnn
+    (objet nn) donne sa table ToUnicode. Les espaces ne sont pas toujours écrits : comparer sans espaces.
+    """
+    with open(chemin, "rb") as f:
+        brut = f.read()
+    objets = {int(n): corps for n, corps in re.findall(rb"(?m)^(\d+) 0 obj(.*?)endobj", brut, re.S)}
+
+    def flux(corps):
+        m = re.search(rb"stream\r?\n(.*?)\r?\nendstream", corps, re.S)
+        if not m:
+            return b""
+        donnees = m.group(1)
+        return zlib.decompress(donnees) if b"/FlateDecode" in corps.split(b"stream")[0] else donnees
+
+    tables = {}
+    for n, corps in objets.items():
+        m = re.search(rb"/ToUnicode (\d+) 0 R", corps)
+        if m:
+            tables[n] = _cmap(flux(objets[int(m.group(1))]))
+    pages = []
+    for n, corps in sorted(objets.items()):
+        if not re.search(rb"/Type\s*/Page[^s]", corps):
+            continue
+        texte = []
+        for ref in re.findall(rb"/Contents (\d+) 0 R", corps):
+            table = {}
+            for police, code in re.findall(rb"/F(\d+) [0-9.]+ Tf|<([0-9A-Fa-f]+)> Tj", flux(objets[int(ref)])):
+                if police:
+                    table = tables.get(int(police), {})
+                else:
+                    for i in range(0, len(code), 4):
+                        texte.append(table.get(int(code[i : i + 4], 16), "?"))
+        pages.append("".join(texte))
+    return pages
+
+
+def sans_espaces(texte):
+    return re.sub(r"\s+", "", texte)
 
 
 class TestPdf(unittest.TestCase):
@@ -79,8 +132,8 @@ class TestPdf(unittest.TestCase):
 
     def test_texte_dans_l_ordre_et_intact(self):
         chemin, _ = exporter_pdf(self.f.zone.document(), self.f.mise_en_page, self.sortie)
-        texte = " ".join(texte_du_pdf(chemin)).split()
-        self.assertEqual(texte, "Chapitre un Il pleuvait. Chapitre deux".split())
+        texte = sans_espaces("".join(texte_du_pdf(chemin)))
+        self.assertEqual(texte, sans_espaces("Chapitre un Il pleuvait. Chapitre deux"))
 
     def test_meme_nombre_de_pages_que_l_apercu(self):
         # Saut de page sur le 3e paragraphe : 2 pages, comme à l'aperçu.
@@ -93,9 +146,9 @@ class TestPdf(unittest.TestCase):
     def test_entete_et_numeros(self):
         self.f.mise_en_page = MiseEnPage(entete="Mon livre", numero="bas_centre", style_numero="page")
         _, total = exporter_pdf(self.f.zone.document(), self.f.mise_en_page, self.sortie)
-        texte = texte_du_pdf(self.sortie)[0]
-        self.assertIn("Mon livre", texte)
-        self.assertIn("Page 1", texte)
+        texte = sans_espaces(texte_du_pdf(self.sortie)[0])
+        self.assertIn("Monlivre", texte)
+        self.assertIn("Page1", texte)
 
     def test_document_non_modifie(self):
         avant = self.f.zone.document().toHtml()
