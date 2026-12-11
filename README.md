@@ -20,6 +20,7 @@ py -m app.fenetre
 - **Affichage** : Aperçu.
 - **Aide** : À propos.
 - Petite barre d'icônes sous les menus : Entrée, Ouvrir, Enregistrer, ↶, ↷, Aperçu, PDF, ODT.
+- Entrée, Sortie et Page s'affichent sur une seule ligne, qui passe à la ligne sur un petit écran.
 - Ctrl+C (copier) et Ctrl+A (tout sélectionner) marchent dans le texte. Le texte de Marie ne peut pas être modifié.
 
 ## Sauvegarder le travail

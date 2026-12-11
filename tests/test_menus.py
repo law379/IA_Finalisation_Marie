@@ -128,6 +128,25 @@ class TestMenus(unittest.TestCase):
         self.assertIn("jamais modifié", vu[0][1])
         self.assertIs(module_fenetre.A_PROPOS, vu[0][1])
 
+    def test_infos_sur_une_seule_ligne(self):
+        self.assertEqual(
+            self.f.ligne_infos.text(),
+            "Entrée : aucun fichier choisi.   |   Sortie : aucun dossier choisi.   |   Page : A4, portrait, marges 2,5 cm",
+        )
+        self.assertTrue(self.f.ligne_infos.wordWrap())  # passe à la ligne sur un petit écran
+        self.f.info_sortie.setText("Sortie : dossier")
+        self.assertEqual(self.f.info_sortie.text(), "Sortie : dossier")
+        self.assertIn("|   Sortie : dossier   |", self.f.ligne_infos.text())
+
+    def test_infos_passent_a_la_ligne(self):
+        self.f.show()
+        self.f.resize(1400, 600)
+        appli.processEvents()
+        large = self.f.ligne_infos.height()
+        self.f.resize(420, 600)
+        appli.processEvents()
+        self.assertGreater(self.f.ligne_infos.height(), large)
+
     def test_quitter_ferme(self):
         self.f.show()
         self.f.action_quitter.trigger()

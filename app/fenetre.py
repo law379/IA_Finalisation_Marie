@@ -169,6 +169,43 @@ class ZoneTexte(QTextEdit):
         peintre.end()
 
 
+SEPARATEUR_INFOS = "   |   "
+
+
+class LigneInfos(QLabel):
+    """Entrée, Sortie, Page les unes après les autres ; passe à la ligne si la fenêtre est étroite."""
+
+    def __init__(self):
+        super().__init__()
+        self.setWordWrap(True)
+        self.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.morceaux = []
+
+    def ajouter(self, texte):
+        morceau = MorceauInfo(self)
+        self.morceaux.append(morceau)
+        morceau.setText(texte)
+        return morceau
+
+    def remettre(self):
+        self.setText(SEPARATEUR_INFOS.join(m.text() for m in self.morceaux))
+
+
+class MorceauInfo:
+    """Une info de la ligne (Entrée, Sortie ou Page)."""
+
+    def __init__(self, ligne):
+        self.ligne = ligne
+        self._texte = ""
+
+    def text(self):
+        return self._texte
+
+    def setText(self, texte):
+        self._texte = texte
+        self.ligne.remettre()
+
+
 class Fenetre(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -188,11 +225,12 @@ class Fenetre(QMainWindow):
         self.creer_menus()
         self.creer_barre_icones()
 
-        self.info_entree = QLabel("Entrée : aucun fichier choisi.")
-        self.info_sortie = QLabel("Sortie : aucun dossier choisi.")
-        self.info_page = QLabel(self.mise_en_page.resume())
-        self.info_entree.setWordWrap(True)
-        self.info_sortie.setWordWrap(True)
+        # Entrée, Sortie, Page : les unes après les autres sur une seule ligne,
+        # qui passe à la ligne toute seule sur un petit écran.
+        self.ligne_infos = LigneInfos()
+        self.info_entree = self.ligne_infos.ajouter("Entrée : aucun fichier choisi.")
+        self.info_sortie = self.ligne_infos.ajouter("Sortie : aucun dossier choisi.")
+        self.info_page = self.ligne_infos.ajouter(self.mise_en_page.resume())
 
         self.barre_police = self.creer_barre_police()
         self.barre_paragraphe = self.creer_barre_paragraphe()
@@ -206,9 +244,7 @@ class Fenetre(QMainWindow):
         self.zone.selectionChanged.connect(self.montrer_forme)
 
         plan = QVBoxLayout()
-        plan.addWidget(self.info_entree)
-        plan.addWidget(self.info_sortie)
-        plan.addWidget(self.info_page)
+        plan.addWidget(self.ligne_infos)
         plan.addWidget(self.barre_police)
         plan.addWidget(self.barre_paragraphe)
         plan.addWidget(self.zone)
