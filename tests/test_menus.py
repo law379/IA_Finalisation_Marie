@@ -50,10 +50,10 @@ class TestMenus(unittest.TestCase):
         self.assertEqual(
             noms(m["Fichier"]),
             ["Entrée…", "Ouvrir…", "Enregistrer…", "Dossier de sortie…", "Écrire en PDF…", "Écrire en ODT…",
-             "Annuler le travail", "Quitter"],
+             "Écrire (sortie préférée)…", "Profils…", "Profil actif", "Annuler le travail", "Quitter"],
         )
         self.assertEqual(noms(m["Édition"]), ["↶ Annuler", "↷ Rétablir"])
-        self.assertEqual(noms(m["Format"]), ["Mise en page…", "Modèle", "Cascade…"])
+        self.assertEqual(noms(m["Format"]), ["Mise en page…", "Modèle", "Cascade…", "Appliquer le profil actif"])
         self.assertEqual(noms(m["Affichage"]), ["Aperçu", "Mode CSS"])
         self.assertEqual(noms(m["Aide"]), ["À propos…"])
         self.assertEqual(list(self.f.actions_modele), list(MODELES))
@@ -73,6 +73,7 @@ class TestMenus(unittest.TestCase):
         self.assertEqual(r["Ouvrir…"], ["Ctrl+O"])
         self.assertEqual(r["Enregistrer…"], ["Ctrl+S"])
         self.assertEqual(r["Quitter"], ["Ctrl+Q"])
+        self.assertEqual(r["Écrire (sortie préférée)…"], ["Ctrl+E"])
         self.assertEqual(r["↶ Annuler"], ["Ctrl+Z"])
         self.assertEqual(r["↷ Rétablir"], ["Ctrl+Y", "Ctrl+Shift+Z"])
 
@@ -133,7 +134,8 @@ class TestMenus(unittest.TestCase):
     def test_infos_sur_une_seule_ligne(self):
         self.assertEqual(
             self.f.ligne_infos.text(),
-            "Entrée : aucun fichier choisi.   |   Sortie : aucun dossier choisi.   |   Page : A4, portrait, marges 2,5 cm",
+            "Entrée : aucun fichier choisi.   |   Sortie : aucun dossier choisi.   |   Page : A4, portrait, marges 2,5 cm"
+            "   |   Profil : aucun.",
         )
         self.assertTrue(self.f.ligne_infos.wordWrap())  # passe à la ligne sur un petit écran
         self.f.info_sortie.setText("Sortie : dossier")

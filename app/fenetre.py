@@ -2,9 +2,11 @@
 
 Menus (les fonctions sont rangées, aucune n'est perdue) :
 - Fichier : Entrée (texte puis ordre), Ouvrir / Enregistrer (.msb, Ctrl+O / Ctrl+S),
-  Dossier de sortie, Écrire en PDF, Écrire en ODT, Annuler le travail, Quitter (Ctrl+Q).
+  Dossier de sortie, Écrire en PDF, Écrire en ODT, Écrire (sortie préférée, Ctrl+E),
+  Profils…, Profil actif, Annuler le travail, Quitter (Ctrl+Q).
 - Édition : Annuler / Rétablir (Ctrl+Z / Ctrl+Y) : la mise en forme seulement, jamais le texte.
-- Format : Mise en page, Modèle (roman, CV, lettre, poème, journal), Cascade.
+- Format : Mise en page, Modèle (roman, CV, lettre, poème, journal), Cascade,
+  Appliquer le profil actif (voir `app/profils.py`).
 - Affichage : Aperçu (vraies pages), Mode CSS (panneau à droite, voir `app/css.py`).
 - Aide : À propos.
 Barre d'icônes : Entrée, Ouvrir, Enregistrer, Annuler, Rétablir, Aperçu, PDF, ODT.
@@ -81,6 +83,9 @@ from app.multiselection import Morceaux, blocs_des_curseurs, surlignages
 from app.page import DialogueMiseEnPage, MiseEnPage, montrer_apercu
 from app.odt import EXTENSION_ODT, ErreurOdt, exporter_odt, nom_odt
 from app.pdf import EXTENSION_PDF, ErreurPdf, exporter_pdf, nom_pdf
+from app.profils import (
+    DialogueProfils, ErreurProfil, appliquer_profil, ecrire_profils, fichier_profils, lire_profils, profil_du_travail,
+)
 from app.projet import EXTENSION, ErreurProjet, enregistrer, ouvrir, restaurer_document
 from app.roles import ROLE_DEFAUT, ROLES, format_bloc_role, format_texte_role, lire_role, nom_role
 
@@ -209,11 +214,13 @@ class MorceauInfo:
 
 
 class Fenetre(QMainWindow):
-    def __init__(self):
+    def __init__(self, chemin_profils=None):
+        """chemin_profils : fichier des profils sur ce PC. None : profils gardés en mémoire seulement (tests)."""
         super().__init__()
         self.setWindowTitle("Finalisation Marie")
         self.resize(900, 700)
         self.dossier_sortie = None
+        self.sortie_du_profil = False  # le dossier de sortie vient du profil actif
         self.mise_en_page = MiseEnPage()
         self.texte_charge = False
         self.maj_barres = False
@@ -222,6 +229,15 @@ class Fenetre(QMainWindow):
         self.octets_ordre = None
         self.chemin_projet = ""  # nom proposé par « Enregistrer » (modifiable)
         self.historique = Historique()
+        self.chemin_profils = chemin_profils
+        self.profils = []
+        self.nom_profil_actif = None
+        self.erreur_profils = None  # fichier des profils abîmé : on ne l'écrase pas
+        if chemin_profils is not None:
+            try:
+                self.profils, self.nom_profil_actif = lire_profils(chemin_profils)
+            except ErreurProfil as e:
+                self.erreur_profils = str(e)
 
         self.creer_actions()
         self.creer_menus()
@@ -233,6 +249,7 @@ class Fenetre(QMainWindow):
         self.info_entree = self.ligne_infos.ajouter("Entrée : aucun fichier choisi.")
         self.info_sortie = self.ligne_infos.ajouter("Sortie : aucun dossier choisi.")
         self.info_page = self.ligne_infos.ajouter(self.mise_en_page.resume())
+        self.info_profil = self.ligne_infos.ajouter("Profil : aucun.")
 
         self.barre_police = self.creer_barre_police()
         self.barre_paragraphe = self.creer_barre_paragraphe()
@@ -265,6 +282,8 @@ class Fenetre(QMainWindow):
 
         self.activer_barres(False)
         self.maj_historique()
+        self.maj_profils()
+        self.habitudes_sortie()
 
     def activer_barres(self, actif):
         self.barre_police.setEnabled(actif)
@@ -276,8 +295,10 @@ class Fenetre(QMainWindow):
             self.action_enregistrer,
             self.action_cascade,
             self.action_css,
+            self.action_ecrire,
         ):
             action.setEnabled(actif)
+        self.action_appliquer_profil.setEnabled(actif and self.profil_actif() is not None)
         if not actif:
             self.panneau_css.hide()
         self.menu_modele.setEnabled(actif)
@@ -321,6 +342,17 @@ class Fenetre(QMainWindow):
             "Écrire en ODT…", self.sortie_odt,
             "Écrire le document mis en forme en ODT (LibreOffice), avec colonnes, césure, lignes seules",
         )
+        self.action_ecrire = self.nouvelle_action(
+            "Écrire (sortie préférée)…", self.sortie_preferee, "Écrire en PDF ou en ODT, selon le profil actif (Ctrl+E)",
+            ["Ctrl+E"],
+        )
+        self.action_profils = self.nouvelle_action(
+            "Profils…", self.gerer_profils, "Créer, modifier, supprimer les profils ; choisir le profil actif"
+        )
+        self.action_appliquer_profil = self.nouvelle_action(
+            "Appliquer le profil actif", self.appliquer_profil_actif,
+            "Mettre les réglages du profil actif sur tout le travail (un seul pas d'Annuler)",
+        )
         self.action_annuler_travail = self.nouvelle_action(
             "Annuler le travail", self.annuler_travail, "Tout remettre à zéro, sans sauvegarder"
         )
@@ -359,6 +391,12 @@ class Fenetre(QMainWindow):
         fichier.addAction(self.action_sortie)
         fichier.addAction(self.action_pdf)
         fichier.addAction(self.action_odt)
+        fichier.addAction(self.action_ecrire)
+        fichier.addSeparator()
+        fichier.addAction(self.action_profils)
+        self.menu_profil_actif = fichier.addMenu("Profil actif")
+        self.groupe_profils = QActionGroup(self)
+        self.groupe_profils.setExclusive(True)
         fichier.addSeparator()
         fichier.addAction(self.action_annuler_travail)
         fichier.addSeparator()
@@ -379,6 +417,8 @@ class Fenetre(QMainWindow):
             action.triggered.connect(lambda _=False, c=cle: self.appliquer_modele(c))
             self.actions_modele[cle] = action
         forme.addAction(self.action_cascade)
+        forme.addSeparator()
+        forme.addAction(self.action_appliquer_profil)
 
         affichage = barre.addMenu("&Affichage")
         affichage.addAction(self.action_apercu)
@@ -538,19 +578,19 @@ class Fenetre(QMainWindow):
             cascade = lire_cascade(bloc)  # un Titre qui reste Titre garde sa cascade
             garde = lire_paragraphe(bloc.blockFormat()).nouvelle_page  # le rôle garde le saut de page
             liste = bloc.textList()  # ... et la liste
-            fmt = format_bloc_role(cle)
+            fmt = format_bloc_role(cle, self.reglages_roles())
             fmt.merge(format_paragraphe_partiel("nouvelle_page", garde))
             if liste is not None:
                 fmt.setObjectIndex(liste.objectIndex())
             c.setBlockFormat(fmt)
             c.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
-            c.setCharFormat(format_texte_role(cle, self.police_defaut))
+            c.setCharFormat(format_texte_role(cle, self.police_defaut, self.reglages_roles()))
             if cle == ROLE_TITRE:
                 if cascade is not None:
                     regler([bloc], *cascade)
                 else:
                     heriter(bloc)
-        cascader(self.zone.document(), self.police_defaut)
+        cascader(self.zone.document(), *self.texte_defaut())
         self.retenir(avant)
         self.montrer_forme()
 
@@ -579,7 +619,7 @@ class Fenetre(QMainWindow):
             QMessageBox.warning(self, "Cascade impossible", str(e))
             return
         depart = next((lire_cascade(b) for b in vises if lire_cascade(b) is not None), None)
-        police, taille = depart or (self.police_defaut, TAILLE_DEFAUT)
+        police, taille = depart or self.texte_defaut()
         dialogue = DialogueCascade(self, police, taille, portee)
         if not dialogue.exec():
             return
@@ -592,7 +632,7 @@ class Fenetre(QMainWindow):
         except ErreurCascade as e:
             QMessageBox.warning(self, "Cascade impossible", str(e))
             return
-        cascader(self.zone.document(), self.police_defaut)
+        cascader(self.zone.document(), *self.texte_defaut())
         self.retenir(avant)
         self.montrer_forme()
 
@@ -663,7 +703,7 @@ class Fenetre(QMainWindow):
 
     def choisir_entree(self):
         texte, _ = QFileDialog.getOpenFileName(
-            self, "Choisir le texte (texte.txt ou <nom>_FINAL.txt)", "", "Texte (*.txt)"
+            self, "Choisir le texte (texte.txt ou <nom>_FINAL.txt)", self.dossier_entree(), "Texte (*.txt)"
         )
         if not texte:
             return
@@ -699,6 +739,10 @@ class Fenetre(QMainWindow):
         self.zone.clear()
         self.police_defaut = self.zone.document().defaultFont().family()
         remplir(self.zone.document(), paragraphes, self.police_defaut)
+        profil = self.profil_actif()
+        if profil is not None:  # le profil actif s'applique tout seul à chaque nouveau texte
+            self.mise_en_page = appliquer_profil(self.zone.document(), profil, self.police_defaut)
+            self.info_page.setText(self.mise_en_page.resume())
         self.octets_texte, self.octets_ordre = octets_texte, octets_ordre
         self.chemin_projet = os.path.splitext(texte)[0] + EXTENSION
         self.texte_charge = True
@@ -706,6 +750,9 @@ class Fenetre(QMainWindow):
         self.zone.moveCursor(QTextCursor.MoveOperation.Start)
         self.montrer_forme()
         self.vider_historique()
+        if profil is not None and profil.mode_css:
+            self.action_css.setChecked(True)
+            self.basculer_css(True)
         self.relire_css()
 
     # ---------- Fichier de projet .msb ----------
@@ -784,6 +831,7 @@ class Fenetre(QMainWindow):
         dossier = QFileDialog.getExistingDirectory(self, "Choisir le dossier de sortie")
         if dossier:
             self.dossier_sortie = dossier
+            self.sortie_du_profil = False
             self.info_sortie.setText(f"Sortie : {dossier}")
 
     # ---------- Page ----------
@@ -847,8 +895,17 @@ class Fenetre(QMainWindow):
             return
         QMessageBox.information(self, "ODT écrit", f"ODT écrit :\n{chemin}")
 
+    def sortie_preferee(self):
+        """Ctrl+E : PDF ou ODT selon le profil actif (PDF sans profil)."""
+        profil = self.profil_actif()
+        if profil is not None and profil.sortie == "odt":
+            self.sortie_odt()
+        else:
+            self.sortie_pdf()
+
     def annuler_travail(self):
         self.dossier_sortie = None
+        self.sortie_du_profil = False
         self.mise_en_page = MiseEnPage()
         self.info_page.setText(self.mise_en_page.resume())
         self.texte_charge = False
@@ -860,6 +917,122 @@ class Fenetre(QMainWindow):
         self.zone.vider_morceaux()
         self.zone.clear()
         self.vider_historique()
+        self.habitudes_sortie()
+
+    # ---------- Profils ----------
+
+    def profil_actif(self):
+        for p in self.profils:
+            if p.nom == self.nom_profil_actif:
+                return p
+        return None
+
+    def reglages_roles(self):
+        """Réglages des rôles du profil actif (None : réglages de départ)."""
+        profil = self.profil_actif()
+        return profil.roles if profil is not None else None
+
+    def texte_defaut(self):
+        """(police, taille) du texte hors cascade : celles du profil actif, sinon de l'app."""
+        profil = self.profil_actif()
+        if profil is not None:
+            return profil.texte_defaut(self.police_defaut)
+        return self.police_defaut, TAILLE_DEFAUT
+
+    def dossier_entree(self):
+        profil = self.profil_actif()
+        if profil is not None and profil.dossier_entree and os.path.isdir(profil.dossier_entree):
+            return profil.dossier_entree
+        return ""
+
+    def habitudes_sortie(self):
+        """Dossier de sortie du profil actif (si aucun dossier n'est choisi pour ce travail)."""
+        profil = self.profil_actif()
+        if self.sortie_du_profil:  # venait de l'ancien profil actif
+            self.dossier_sortie = None
+            self.sortie_du_profil = False
+            self.info_sortie.setText("Sortie : aucun dossier choisi.")
+        if self.dossier_sortie is not None or profil is None or not profil.dossier_sortie:
+            return
+        if os.path.isdir(profil.dossier_sortie):
+            self.dossier_sortie = profil.dossier_sortie
+            self.sortie_du_profil = True
+            self.info_sortie.setText(f"Sortie : {profil.dossier_sortie} (profil)")
+        else:
+            self.info_sortie.setText(f"Sortie : dossier du profil introuvable ({profil.dossier_sortie}).")
+
+    def maj_profils(self):
+        """Ligne d'infos et menu « Profil actif »."""
+        self.info_profil.setText(f"Profil : {self.nom_profil_actif or 'aucun'}.")
+        self.menu_profil_actif.clear()
+        for action in self.groupe_profils.actions():
+            self.groupe_profils.removeAction(action)
+        for nom in [None] + [p.nom for p in self.profils]:
+            action = self.menu_profil_actif.addAction(nom or "Aucun")
+            action.setCheckable(True)
+            action.setChecked(nom == self.nom_profil_actif)
+            action.triggered.connect(lambda _=False, n=nom: self.choisir_profil_actif(n))
+            self.groupe_profils.addAction(action)
+        self.action_appliquer_profil.setEnabled(self.texte_charge and self.profil_actif() is not None)
+
+    def garder_profils(self, profils, actif):
+        """Écrit les profils sur le PC. Renvoie False (et le dit) si c'est impossible."""
+        if self.erreur_profils is not None:
+            QMessageBox.critical(
+                self, "Profils non enregistrés",
+                f"Le fichier des profils est abîmé, il n'est pas écrasé :\n{self.erreur_profils}",
+            )
+            return False
+        if self.chemin_profils is not None:
+            try:
+                ecrire_profils(self.chemin_profils, profils, actif)
+            except ErreurProfil as e:
+                QMessageBox.critical(self, "Profils non enregistrés", str(e))
+                return False
+        self.profils, self.nom_profil_actif = profils, actif
+        self.maj_profils()
+        self.habitudes_sortie()
+        return True
+
+    def choisir_profil_actif(self, nom):
+        """Le profil actif sert aux prochains textes. Le travail affiché ne change pas."""
+        if not self.garder_profils(self.profils, nom):
+            self.maj_profils()
+
+    def gerer_profils(self):
+        def depuis_le_travail(nom):
+            return profil_du_travail(nom, self.zone.document(), self.mise_en_page, self.police_defaut, self.profil_actif())
+
+        du_travail = depuis_le_travail if self.texte_charge else None
+        dialogue = DialogueProfils(self, self.profils, self.nom_profil_actif, self.police_defaut or self.font().family(),
+                                   du_travail)
+        if dialogue.exec():
+            self.garder_profils(dialogue.profils, dialogue.actif)
+
+    def appliquer_profil_actif(self):
+        """Met les réglages du profil actif sur tout le travail, en un seul pas d'Annuler."""
+        profil = self.profil_actif()
+        if not self.texte_charge or profil is None:
+            return
+        avant = self.etat_actuel()
+        try:
+            self.mise_en_page = appliquer_profil(self.zone.document(), profil, self.police_defaut)
+        except ErreurProfil as e:
+            QMessageBox.critical(self, "Profil non appliqué", str(e))
+            return
+        self.info_page.setText(self.mise_en_page.resume())
+        self.retenir(avant)
+        self.zone.viewport().update()
+        self.montrer_forme()
+
+    def showEvent(self, evenement):
+        super().showEvent(evenement)
+        if self.erreur_profils is not None and not getattr(self, "_erreur_profils_dite", False):
+            self._erreur_profils_dite = True
+            QMessageBox.warning(
+                self, "Profils illisibles",
+                f"{self.erreur_profils}\n\nAucun profil n'est chargé. Le fichier n'est pas modifié.",
+            )
 
     # ---------- Mode CSS ----------
 
@@ -967,7 +1140,7 @@ class Fenetre(QMainWindow):
 A_PROPOS = (
     "<b>Finalisation Marie</b><br><br>"
     "Prend la sortie FINAL de Marie (texte + ordre) et la met en forme : "
-    "ordre de lecture, police, paragraphes, rôles, page, modèles.<br>"
+    "ordre de lecture, police, paragraphes, rôles, page, modèles, profils.<br>"
     "Sortie : PDF, ODT (LibreOffice) et fichier de travail .msb.<br><br>"
     "<b>Le texte de Marie n'est jamais modifié</b> : il est seulement remis dans l'ordre et mis en forme.<br><br>"
     "Auteur : law379 (https://github.com/law379)<br>"
@@ -989,7 +1162,13 @@ def remplir(document, paragraphes, police):
 
 def main():
     app = QApplication(sys.argv)
-    fenetre = Fenetre()
+    app.setApplicationName("Finalisation Marie")
+    try:
+        chemin_profils = fichier_profils()
+    except ErreurProfil as e:
+        QMessageBox.warning(None, "Profils", str(e))
+        chemin_profils = None
+    fenetre = Fenetre(chemin_profils)
     fenetre.show()
     sys.exit(app.exec())
 

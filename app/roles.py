@@ -39,11 +39,17 @@ def nom_role(cle):
     return ROLES[cle][0]
 
 
-def format_bloc_role(cle):
-    """Format de paragraphe complet d'un rôle (remplace l'ancien)."""
+def format_bloc_role(cle, reglages=None):
+    """Format de paragraphe complet d'un rôle (remplace l'ancien).
+
+    reglages : réglages des rôles d'un profil (voir `app/profils.py`), sinon ceux de départ.
+    """
     if cle not in ROLES:
         raise ValueError(f"Rôle inconnu : {cle}")
-    _, _, para, marge = ROLES[cle]
+    if reglages is not None:
+        para, marge = reglages[cle]["paragraphe"], reglages[cle]["marge"]
+    else:
+        _, _, para, marge = ROLES[cle]
     f = format_paragraphe(FormeParagraphe(**para))
     f.setLeftMargin(marge * PX_PAR_CM)
     f.setRightMargin(marge * PX_PAR_CM)
@@ -51,10 +57,17 @@ def format_bloc_role(cle):
     return f
 
 
-def format_texte_role(cle, police_defaut):
-    """Format de police complet d'un rôle (remplace l'ancien)."""
+def format_texte_role(cle, police_defaut, reglages=None):
+    """Format de police complet d'un rôle (remplace l'ancien).
+
+    reglages : réglages des rôles d'un profil ; une police vide = police par défaut de l'app.
+    """
     if cle not in ROLES:
         raise ValueError(f"Rôle inconnu : {cle}")
+    if reglages is not None:
+        police = dict(reglages[cle]["police"])
+        police["police"] = police["police"] or police_defaut
+        return format_qt(FormePolice(**police))
     _, police, _, _ = ROLES[cle]
     return format_qt(FormePolice(police=police_defaut, **police))
 

@@ -86,7 +86,7 @@ def appliquer_modele(document, mise_en_page, cle):
     """
     if cle not in MODELES:
         raise ValueError(f"Modèle inconnu : {cle}")
-    _, page, para, sauts = MODELES[cle]
+    _, page, para, _ = MODELES[cle]
 
     fmt_para = None
     for champ, valeur in para.items():
@@ -100,14 +100,25 @@ def appliquer_modele(document, mise_en_page, cle):
     curseur.beginEditBlock()
     bloc = document.begin()
     while bloc.isValid():
-        role = lire_role(bloc.blockFormat())
-        c = QTextCursor(bloc)
-        if role == "paragraphe":
-            c.mergeBlockFormat(fmt_para)
-        if role in ROLES_SAUT:
-            saut = role in sauts and bloc.blockNumber() > 0
-            c.mergeBlockFormat(format_paragraphe_partiel("nouvelle_page", saut))
+        if lire_role(bloc.blockFormat()) == "paragraphe":
+            QTextCursor(bloc).mergeBlockFormat(fmt_para)
         bloc = bloc.next()
+    appliquer_sauts(document, cle)
     curseur.endEditBlock()
 
     return replace(mise_en_page, **page)
+
+
+def appliquer_sauts(document, cle):
+    """Rôles Titre et Date : nouvelle page ou non, selon le modèle
+    (jamais sur le 1er paragraphe, pour ne pas créer une page vide)."""
+    if cle not in MODELES:
+        raise ValueError(f"Modèle inconnu : {cle}")
+    sauts = MODELES[cle][3]
+    bloc = document.begin()
+    while bloc.isValid():
+        role = lire_role(bloc.blockFormat())
+        if role in ROLES_SAUT:
+            saut = role in sauts and bloc.blockNumber() > 0
+            QTextCursor(bloc).mergeBlockFormat(format_paragraphe_partiel("nouvelle_page", saut))
+        bloc = bloc.next()
