@@ -20,7 +20,7 @@ Une seule commande, dans le dossier du projet (PyInstaller sert seulement à fab
 py -m pip install pyinstaller ; py -m PyInstaller --onefile --windowed --name "Finalisation Marie" lancer.py
 ```
 
-- Résultat : `dist\Finalisation Marie.exe`, un seul fichier, lancé d'un double-clic, sans Python.
+- Résultat : `dist\Finalisation Marie.exe` (dans `dist`, pas dans `build`), un seul fichier, lancé d'un double-clic, sans Python.
 - Il démarre en quelques secondes. Il peut être copié n'importe où.
 - Les profils restent au même endroit sur le PC, que l'app soit lancée par Python ou par l'exe.
 - `build/`, `dist/` et `*.spec` ne vont jamais sur GitHub.
