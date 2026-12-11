@@ -12,7 +12,6 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FENETRE | Interface (fenêtre, boutons, affichage) |
 | SORTIE | Écriture du résultat |
 | FORME | Mise en forme (plus tard) |
-| MOD | Mods (plus tard) |
 | SUIVI | Fichiers de suivi du projet |
 | FINAL | Format des fichiers écrits par Marie |
 

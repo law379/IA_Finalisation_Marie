@@ -10,7 +10,7 @@
 - [x] 5. Sortie PDF (`app/pdf.py`, bouton « PDF »). Testé chez l'utilisateur.
 - [x] 6. Sortie ODT (`app/odt.py`, bouton « ODT »), avec colonnes, césure, lignes seules. Testé chez l'utilisateur.
 - [x] Ranger les boutons : barre de menus (Fichier, Édition, Format, Affichage, Aide) + petite barre d'icônes ; Ctrl+O, Ctrl+S, Ctrl+Q ; Ctrl+C / Ctrl+A intacts ; infos Entrée / Sortie / Page sur une seule ligne ; À propos avec l'auteur (law379) et la licence. Testé chez l'utilisateur.
-- [x] 7. Mode CSS (`app/css.py`, Affichage → « Mode CSS »). À tester chez l'utilisateur.
+- [x] 7. Mode CSS (`app/css.py`, Affichage → « Mode CSS »). Testé chez l'utilisateur.
 
 ## Ordre conseillé
 1. Fichier `.msb` : on ne perd plus le travail. C'est la base du reste.
@@ -51,9 +51,6 @@
 - [x] Ignorer les blocs supprimés selon `status`, jamais selon le mot `deleted`.
 - [x] Afficher le texte dans l'ordre de `position`.
 - [x] Signaler clairement chaque écart. Ne rien réparer.
-
-## Plus tard (ne pas commencer)
-- [ ] Mods.
 
 ## Mise en forme (mot-clé `FORME`)
 
