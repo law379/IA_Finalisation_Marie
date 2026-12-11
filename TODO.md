@@ -8,7 +8,7 @@
 - [x] 3. Multisélection avec Ctrl (`app/multiselection.py`). Testé chez l'utilisateur.
 - [x] 4. Styles en cascade (`app/cascade.py`, bouton « Cascade »). Testé chez l'utilisateur.
 - [x] 5. Sortie PDF (`app/pdf.py`, bouton « PDF »). Testé chez l'utilisateur.
-- [ ] 6. Sortie ODT (`app/odt.py`, bouton « ODT »), avec colonnes, césure, lignes seules. À tester chez l'utilisateur.
+- [x] 6. Sortie ODT (`app/odt.py`, bouton « ODT »), avec colonnes, césure, lignes seules. Testé chez l'utilisateur.
 - [ ] Ensuite : 7. Mode CSS avec les Mods, dans un nouveau fil.
 
 ## Ordre conseillé
@@ -17,7 +17,7 @@
 3. Multisélection avec Ctrl : fait (`app/multiselection.py`).
 4. Styles en cascade : fait (`app/cascade.py`).
 5. Sortie PDF : fait (`app/pdf.py`).
-6. Sortie ODT, avec colonnes, césure, lignes seules : fait (`app/odt.py`), à tester.
+6. Sortie ODT, avec colonnes, césure, lignes seules : fait (`app/odt.py`).
 7. Mode CSS, avec les Mods (le plus gros).
 
 ## Sortie (mot-clé `SORTIE`)
