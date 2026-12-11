@@ -29,7 +29,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | ECART | Bloc manquant / en trop | `app/lecture.py` | `comparer` |
 | ENTREE | Tout lire et contrôler | `app/lecture.py` | `charger` → (paragraphes, erreurs) |
 | FENETRE | Fenêtre, Entrée / Dossier de sortie (menu Fichier) | `app/fenetre.py` | Lancer : `py -m app.fenetre` ; `choisir_entree`, `choisir_sortie` |
-| FENETRE | Menus Fichier, Édition, Format, Affichage, Aide | `app/fenetre.py` | `creer_actions` (`nouvelle_action`), `creer_menus` ; raccourcis Ctrl+O, Ctrl+S, Ctrl+Q ; Ctrl+C / Ctrl+A laissés à la zone de texte |
+| FENETRE | Menus Fichier, Édition, Format, Affichage (Aperçu, Mode CSS), Aide | `app/fenetre.py` | `creer_actions` (`nouvelle_action`), `creer_menus` ; raccourcis Ctrl+O, Ctrl+S, Ctrl+Q ; Ctrl+C / Ctrl+A laissés à la zone de texte |
 | FENETRE | Barre d'icônes (sous les menus) | `app/fenetre.py` | `creer_barre_icones` : Entrée, Ouvrir, Enregistrer, Annuler, Rétablir, Aperçu, PDF, ODT |
 | FENETRE | Ligne d'infos Entrée / Sortie / Page | `app/fenetre.py` | `LigneInfos` (une ligne, retour à la ligne sur petit écran), `MorceauInfo` ; `info_entree`, `info_sortie`, `info_page` |
 | FENETRE | Aide → À propos | `app/fenetre.py` | `a_propos`, texte `A_PROPOS` (auteur law379, licence) |
@@ -78,6 +78,9 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Où appliquer un outil | `app/fenetre.py` | `cibles` : morceaux choisis (+ sélection en cours), sinon sélection ou curseur ; un seul pas d'historique |
 | FORME | Styles en cascade (police + taille sous un Titre) | `app/cascade.py` | `regler`, `enlever`, `heriter`, `cascader`, `lire_cascade`, `titres`, `DialogueCascade`, `ErreurCascade` ; gardé dans les paragraphes (propriétés Qt) donc dans le .msb et l'historique |
 | FORME | Format → « Cascade » | `app/fenetre.py` | `regler_cascade`, `titres_vises` (Ctrl : Titres choisis, sinon tous) ; `appliquer_role` relance `cascader` |
+| FORME | Mode CSS (document <-> CSS) | `app/css.py` | `vers_css`, `lire_css`, `page_depuis_css`, `appliquer`, `ErreurCss`, `PROPRIETES` (CSS -> réglages), `FORMATS_CSS`, `polices_permises` |
+| FORME | Panneau « Mode CSS » | `app/css.py` / `app/fenetre.py` | `PanneauCss` (éditeur, Appliquer, Relire, message) ; Affichage → « Mode CSS » : `action_css`, `basculer_css`, `relire_css`, `maj_css` (appelé par `retenir` et `remettre_etat`), `appliquer_css` |
+| FORME | Tests mode CSS | `tests/test_css.py` | Sans écran, exemple inventé |
 | FORME | Tests cascade | `tests/test_cascade.py` | Sans écran, exemple inventé |
 | FORME | Liste sur des paragraphes séparés | `app/forme.py` | `mettre_blocs_en_liste` |
 | FORME | Tests multisélection | `tests/test_multiselection.py` | Sans écran, exemple inventé |

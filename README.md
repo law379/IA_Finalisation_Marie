@@ -17,11 +17,25 @@ py -m app.fenetre
 - **Fichier** : Entrée (fichiers de Marie), Ouvrir (Ctrl+O), Enregistrer (Ctrl+S), Dossier de sortie, Écrire en PDF, Écrire en ODT, Annuler le travail, Quitter (Ctrl+Q).
 - **Édition** : ↶ Annuler (Ctrl+Z), ↷ Rétablir (Ctrl+Y).
 - **Format** : Mise en page, Modèle, Cascade.
-- **Affichage** : Aperçu.
+- **Affichage** : Aperçu, Mode CSS.
 - **Aide** : À propos (auteur law379, licence).
 - Petite barre d'icônes sous les menus : Entrée, Ouvrir, Enregistrer, ↶, ↷, Aperçu, PDF, ODT.
 - Entrée, Sortie et Page s'affichent sur une seule ligne, qui passe à la ligne sur un petit écran.
 - Ctrl+C (copier) et Ctrl+A (tout sélectionner) marchent dans le texte. Le texte de Marie ne peut pas être modifié.
+
+## Mode CSS
+
+- Affichage → « Mode CSS » : un panneau s'ouvre à droite avec les réglages actuels écrits en CSS.
+- Une règle par rôle (`titre`, `sous_titre`, `paragraphe`, `citation`, `date`, `signature`) et `@page`.
+- Propriétés : `font-family`, `font-size` (pt), `font-weight`, `font-style`, `text-decoration`, `text-align`, `line-height`, `margin-top` / `margin-bottom` (pt), `text-indent` / `margin-left` / `margin-right` (cm), `break-before`. `@page` : `size` (A4, A5, letter, 13cm 20cm ; portrait ou landscape), `margin` (cm).
+- « Appliquer » : change tous les paragraphes du rôle, en un seul pas d'Annuler. Une erreur indique sa ligne et rien n'est appliqué.
+- Un réglage fait avec les menus apparaît aussitôt dans le CSS. « Relire » remet le CSS des réglages actuels.
+- Exemple :
+
+```
+titre { font-family: Georgia; font-size: 22pt; text-align: center; }
+@page { size: A5 portrait; margin: 2cm; }
+```
 
 ## Sauvegarder le travail
 

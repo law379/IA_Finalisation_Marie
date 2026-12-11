@@ -54,7 +54,7 @@ class TestMenus(unittest.TestCase):
         )
         self.assertEqual(noms(m["Édition"]), ["↶ Annuler", "↷ Rétablir"])
         self.assertEqual(noms(m["Format"]), ["Mise en page…", "Modèle", "Cascade…"])
-        self.assertEqual(noms(m["Affichage"]), ["Aperçu"])
+        self.assertEqual(noms(m["Affichage"]), ["Aperçu", "Mode CSS"])
         self.assertEqual(noms(m["Aide"]), ["À propos…"])
         self.assertEqual(list(self.f.actions_modele), list(MODELES))
 
