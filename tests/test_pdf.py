@@ -184,9 +184,9 @@ class TestPdf(unittest.TestCase):
         self.assertFalse(os.path.exists(self.sortie))
 
     def test_bouton_actif_seulement_avec_texte(self):
-        self.assertTrue(self.f.bouton_pdf.isEnabled())
+        self.assertTrue(self.f.action_pdf.isEnabled())
         self.f.annuler_travail()
-        self.assertFalse(self.f.bouton_pdf.isEnabled())
+        self.assertFalse(self.f.action_pdf.isEnabled())
 
 
 if __name__ == "__main__":

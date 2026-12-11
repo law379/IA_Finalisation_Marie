@@ -1,17 +1,19 @@
 """FENETRE : interface.
 
-Bouton Entrée : choisir le texte puis l'ordre.
-Bouton Sortie : choisir le dossier (rien n'est écrit pour l'instant).
-Bouton Annuler le travail : tout remettre à zéro, sans sauvegarder.
-Boutons Annuler / Rétablir (Ctrl+Z / Ctrl+Y) : la mise en forme seulement, jamais le texte.
-Boutons Enregistrer / Ouvrir : fichier de projet .msb (texte de Marie + tous les réglages).
-Boutons Mise en page et Aperçu : format, orientation, marges ; vraies pages.
-Liste Modèle : roman, CV, lettre, poème, journal ; règle page et paragraphes d'un coup.
+Menus (les fonctions sont rangées, aucune n'est perdue) :
+- Fichier : Entrée (texte puis ordre), Ouvrir / Enregistrer (.msb, Ctrl+O / Ctrl+S),
+  Dossier de sortie, Écrire en PDF, Écrire en ODT, Annuler le travail, Quitter (Ctrl+Q).
+- Édition : Annuler / Rétablir (Ctrl+Z / Ctrl+Y) : la mise en forme seulement, jamais le texte.
+- Format : Mise en page, Modèle (roman, CV, lettre, poème, journal), Cascade.
+- Affichage : Aperçu (vraies pages).
+- Aide : À propos.
+Barre d'icônes : Entrée, Ouvrir, Enregistrer, Annuler, Rétablir, Aperçu, PDF, ODT.
+Ctrl+C (copier) et Ctrl+A (tout sélectionner) restent ceux de la zone de texte.
 Barre Police : s'applique à la sélection, ou au paragraphe entier sans sélection.
 Multisélection (Ctrl + glisser) : chaque outil s'applique à tous les morceaux d'un coup, en un seul pas.
 Barre Paragraphe : s'applique aux paragraphes entiers touchés par la sélection.
 Rôle (titre, citation…) : réglage de départ pour les paragraphes entiers.
-Bouton Cascade : le texte sous un Titre prend la police et la taille choisies.
+Cascade : le texte sous un Titre prend la police et la taille choisies.
 Affichage : le texte dans l'ordre de lecture, ou la liste des erreurs.
 """
 
@@ -37,12 +39,11 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
     QFontComboBox,
-    QHBoxLayout,
     QLabel,
     QMainWindow,
     QMenu,
     QMessageBox,
-    QPushButton,
+    QStyle,
     QTextEdit,
     QToolBar,
     QToolButton,
@@ -183,55 +184,9 @@ class Fenetre(QMainWindow):
         self.chemin_projet = ""  # nom proposé par « Enregistrer » (modifiable)
         self.historique = Historique()
 
-        self.bouton_entree = QPushButton("Entrée")
-        self.bouton_sortie = QPushButton("Sortie")
-        self.bouton_entree.clicked.connect(self.choisir_entree)
-        self.bouton_sortie.clicked.connect(self.choisir_sortie)
-        self.bouton_annuler = QPushButton("Annuler le travail")
-        self.bouton_annuler.clicked.connect(self.annuler_travail)
-        self.bouton_enregistrer = QPushButton("Enregistrer")
-        self.bouton_enregistrer.setToolTip("Enregistrer le travail dans un fichier .msb")
-        self.bouton_enregistrer.clicked.connect(self.enregistrer_projet)
-        self.bouton_ouvrir = QPushButton("Ouvrir")
-        self.bouton_ouvrir.setToolTip("Ouvrir un travail enregistré (.msb)")
-        self.bouton_ouvrir.clicked.connect(self.ouvrir_projet)
-        self.action_annuler = QAction("↶ Annuler", self)
-        self.action_annuler.setShortcut(QKeySequence("Ctrl+Z"))
-        self.action_annuler.setToolTip("Annuler le dernier choix de mise en forme (Ctrl+Z)")
-        self.action_annuler.triggered.connect(self.annuler)
-        self.action_retablir = QAction("↷ Rétablir", self)
-        self.action_retablir.setShortcuts([QKeySequence("Ctrl+Y"), QKeySequence("Ctrl+Shift+Z")])
-        self.action_retablir.setToolTip("Rétablir le choix annulé (Ctrl+Y)")
-        self.action_retablir.triggered.connect(self.retablir)
-        for action in (self.action_annuler, self.action_retablir):
-            action.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
-            self.addAction(action)
-        self.bouton_annuler_pas = QToolButton()
-        self.bouton_annuler_pas.setDefaultAction(self.action_annuler)
-        self.bouton_retablir_pas = QToolButton()
-        self.bouton_retablir_pas.setDefaultAction(self.action_retablir)
-        self.bouton_page = QPushButton("Mise en page")
-        self.bouton_page.clicked.connect(self.regler_page)
-        self.bouton_apercu = QPushButton("Aperçu")
-        self.bouton_apercu.clicked.connect(self.apercu)
-        self.bouton_apercu.setEnabled(False)
-        self.bouton_pdf = QPushButton("PDF")
-        self.bouton_pdf.setToolTip("Écrire le document mis en forme en PDF (comme l'aperçu)")
-        self.bouton_pdf.clicked.connect(self.sortie_pdf)
-        self.bouton_pdf.setEnabled(False)
-        self.bouton_odt = QPushButton("ODT")
-        self.bouton_odt.setToolTip("Écrire le document mis en forme en ODT (LibreOffice), avec colonnes, césure, lignes seules")
-        self.bouton_odt.clicked.connect(self.sortie_odt)
-        self.bouton_odt.setEnabled(False)
-        self.choix_modele = QComboBox()
-        self.choix_modele.setToolTip("Modèle : règle d'un coup la page et les paragraphes (texte inchangé)")
-        self.choix_modele.addItem("Modèle…", None)
-        for cle in MODELES:
-            self.choix_modele.addItem(nom_modele(cle), cle)
-        self.choix_modele.activated.connect(lambda i: self.appliquer_modele(self.choix_modele.itemData(i)))
-        self.bouton_cascade = QPushButton("Cascade")
-        self.bouton_cascade.setToolTip("Police et taille du texte sous les Titres (styles en cascade)")
-        self.bouton_cascade.clicked.connect(self.regler_cascade)
+        self.creer_actions()
+        self.creer_menus()
+        self.creer_barre_icones()
 
         self.info_entree = QLabel("Entrée : aucun fichier choisi.")
         self.info_sortie = QLabel("Sortie : aucun dossier choisi.")
@@ -250,27 +205,7 @@ class Fenetre(QMainWindow):
         self.zone.cursorPositionChanged.connect(self.montrer_forme)
         self.zone.selectionChanged.connect(self.montrer_forme)
 
-        boutons = QHBoxLayout()
-        boutons.addWidget(self.bouton_entree)
-        boutons.addWidget(self.bouton_sortie)
-        boutons.addWidget(self.bouton_annuler)
-        boutons.addSpacing(20)
-        boutons.addWidget(self.bouton_ouvrir)
-        boutons.addWidget(self.bouton_enregistrer)
-        boutons.addSpacing(20)
-        boutons.addWidget(self.bouton_annuler_pas)
-        boutons.addWidget(self.bouton_retablir_pas)
-        boutons.addSpacing(20)
-        boutons.addWidget(self.bouton_page)
-        boutons.addWidget(self.bouton_apercu)
-        boutons.addWidget(self.bouton_pdf)
-        boutons.addWidget(self.bouton_odt)
-        boutons.addWidget(self.choix_modele)
-        boutons.addWidget(self.bouton_cascade)
-        boutons.addStretch()
-
         plan = QVBoxLayout()
-        plan.addLayout(boutons)
         plan.addWidget(self.info_entree)
         plan.addWidget(self.info_sortie)
         plan.addWidget(self.info_page)
@@ -287,14 +222,134 @@ class Fenetre(QMainWindow):
     def activer_barres(self, actif):
         self.barre_police.setEnabled(actif)
         self.barre_paragraphe.setEnabled(actif)
-        self.bouton_apercu.setEnabled(actif)
-        self.bouton_pdf.setEnabled(actif)
-        self.bouton_odt.setEnabled(actif)
-        self.bouton_enregistrer.setEnabled(actif)
-        self.choix_modele.setEnabled(actif)
-        self.bouton_cascade.setEnabled(actif)
-        if not actif:
-            self.choix_modele.setCurrentIndex(0)
+        for action in (
+            self.action_apercu,
+            self.action_pdf,
+            self.action_odt,
+            self.action_enregistrer,
+            self.action_cascade,
+        ):
+            action.setEnabled(actif)
+        self.menu_modele.setEnabled(actif)
+
+    # ---------- Menus et barre d'icônes ----------
+
+    def nouvelle_action(self, texte, fonction, aide="", raccourcis=(), icone=None):
+        """Une action de menu (et de la barre d'icônes), avec ses raccourcis."""
+        action = QAction(texte, self)
+        if icone is not None:
+            action.setIcon(self.style().standardIcon(icone))
+        if raccourcis:
+            action.setShortcuts([QKeySequence(r) for r in raccourcis])
+            action.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
+        if aide:
+            action.setToolTip(aide)
+            action.setStatusTip(aide)
+        action.triggered.connect(fonction)
+        self.addAction(action)
+        return action
+
+    def creer_actions(self):
+        icone = QStyle.StandardPixmap
+        self.action_entree = self.nouvelle_action(
+            "Entrée…", self.choisir_entree, "Choisir les fichiers FINAL de Marie (texte puis ordre)", icone=icone.SP_DirOpenIcon
+        )
+        self.action_ouvrir = self.nouvelle_action(
+            "Ouvrir…", self.ouvrir_projet, "Ouvrir un travail enregistré (.msb) (Ctrl+O)", ["Ctrl+O"], icone.SP_DialogOpenButton
+        )
+        self.action_enregistrer = self.nouvelle_action(
+            "Enregistrer…", self.enregistrer_projet, "Enregistrer le travail dans un fichier .msb (Ctrl+S)", ["Ctrl+S"],
+            icone.SP_DialogSaveButton,
+        )
+        self.action_sortie = self.nouvelle_action(
+            "Dossier de sortie…", self.choisir_sortie, "Choisir le dossier où écrire le PDF ou l'ODT"
+        )
+        self.action_pdf = self.nouvelle_action(
+            "Écrire en PDF…", self.sortie_pdf, "Écrire le document mis en forme en PDF (comme l'aperçu)"
+        )
+        self.action_odt = self.nouvelle_action(
+            "Écrire en ODT…", self.sortie_odt,
+            "Écrire le document mis en forme en ODT (LibreOffice), avec colonnes, césure, lignes seules",
+        )
+        self.action_annuler_travail = self.nouvelle_action(
+            "Annuler le travail", self.annuler_travail, "Tout remettre à zéro, sans sauvegarder"
+        )
+        self.action_quitter = self.nouvelle_action("Quitter", self.close, "Fermer l'application (Ctrl+Q)", ["Ctrl+Q"])
+        self.action_annuler = self.nouvelle_action(
+            "↶ Annuler", self.annuler, "Annuler le dernier choix de mise en forme (Ctrl+Z)", ["Ctrl+Z"]
+        )
+        self.action_retablir = self.nouvelle_action(
+            "↷ Rétablir", self.retablir, "Rétablir le choix annulé (Ctrl+Y)", ["Ctrl+Y", "Ctrl+Shift+Z"]
+        )
+        self.action_page = self.nouvelle_action(
+            "Mise en page…", self.regler_page, "Format, orientation, marges, en-tête et pied, sortie ODT"
+        )
+        self.action_cascade = self.nouvelle_action(
+            "Cascade…", self.regler_cascade, "Police et taille du texte sous les Titres (styles en cascade)"
+        )
+        self.action_apercu = self.nouvelle_action(
+            "Aperçu", self.apercu, "Voir les vraies pages", icone=icone.SP_FileDialogContentsView
+        )
+        self.action_pdf.setIconText("PDF")  # nom court dans la barre d'icônes
+        self.action_odt.setIconText("ODT")
+        self.action_a_propos = self.nouvelle_action("À propos…", self.a_propos, "À quoi sert l'application")
+
+    def creer_menus(self):
+        barre = self.menuBar()
+        fichier = barre.addMenu("&Fichier")
+        fichier.addAction(self.action_entree)
+        fichier.addSeparator()
+        fichier.addAction(self.action_ouvrir)
+        fichier.addAction(self.action_enregistrer)
+        fichier.addSeparator()
+        fichier.addAction(self.action_sortie)
+        fichier.addAction(self.action_pdf)
+        fichier.addAction(self.action_odt)
+        fichier.addSeparator()
+        fichier.addAction(self.action_annuler_travail)
+        fichier.addSeparator()
+        fichier.addAction(self.action_quitter)
+
+        edition = barre.addMenu("É&dition")
+        edition.addAction(self.action_annuler)
+        edition.addAction(self.action_retablir)
+
+        forme = barre.addMenu("F&ormat")
+        forme.addAction(self.action_page)
+        self.menu_modele = forme.addMenu("Modèle")
+        self.menu_modele.setToolTipsVisible(True)
+        self.actions_modele = {}
+        for cle in MODELES:
+            action = self.menu_modele.addAction(nom_modele(cle))
+            action.setToolTip("Règle d'un coup la page et les paragraphes (texte inchangé)")
+            action.triggered.connect(lambda _=False, c=cle: self.appliquer_modele(c))
+            self.actions_modele[cle] = action
+        forme.addAction(self.action_cascade)
+
+        affichage = barre.addMenu("&Affichage")
+        affichage.addAction(self.action_apercu)
+
+        aide = barre.addMenu("Ai&de")
+        aide.addAction(self.action_a_propos)
+
+    def creer_barre_icones(self):
+        """Petite barre sous les menus : les actions les plus utilisées."""
+        self.barre_icones = QToolBar("Raccourcis")
+        self.barre_icones.setMovable(False)
+        self.barre_icones.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        for action in (self.action_entree, self.action_ouvrir, self.action_enregistrer):
+            self.barre_icones.addAction(action)
+        self.barre_icones.addSeparator()
+        self.barre_icones.addAction(self.action_annuler)
+        self.barre_icones.addAction(self.action_retablir)
+        self.barre_icones.addSeparator()
+        self.barre_icones.addAction(self.action_apercu)
+        self.barre_icones.addAction(self.action_pdf)
+        self.barre_icones.addAction(self.action_odt)
+        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, self.barre_icones)
+
+    def a_propos(self):
+        QMessageBox.about(self, "À propos", A_PROPOS)
 
     # ---------- Barre Police ----------
 
@@ -787,6 +842,16 @@ class Fenetre(QMainWindow):
         self.zone.viewport().update()
         self.montrer_forme()
         self.maj_historique()
+
+
+A_PROPOS = (
+    "<b>Finalisation Marie</b><br><br>"
+    "Prend la sortie FINAL de Marie (texte + ordre) et la met en forme : "
+    "ordre de lecture, police, paragraphes, rôles, page, modèles.<br>"
+    "Sortie : PDF, ODT (LibreOffice) et fichier de travail .msb.<br><br>"
+    "<b>Le texte de Marie n'est jamais modifié</b> : il est seulement remis dans l'ordre et mis en forme.<br><br>"
+    "Licence PolyForm Noncommercial 1.0.0."
+)
 
 
 def remplir(document, paragraphes, police):

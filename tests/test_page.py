@@ -108,7 +108,7 @@ class TestPage(unittest.TestCase):
         self.f.mise_en_page = MiseEnPage(format="A5")
         self.f.annuler_travail()
         self.assertEqual(self.f.mise_en_page, MiseEnPage())
-        self.assertFalse(self.f.bouton_apercu.isEnabled())
+        self.assertFalse(self.f.action_apercu.isEnabled())
 
     # ---------- En-tête et pied de page ----------
 

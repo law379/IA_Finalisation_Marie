@@ -12,6 +12,16 @@ py -m pip install -r requirements.txt
 py -m app.fenetre
 ```
 
+## Menus
+
+- **Fichier** : Entrée (fichiers de Marie), Ouvrir (Ctrl+O), Enregistrer (Ctrl+S), Dossier de sortie, Écrire en PDF, Écrire en ODT, Annuler le travail, Quitter (Ctrl+Q).
+- **Édition** : ↶ Annuler (Ctrl+Z), ↷ Rétablir (Ctrl+Y).
+- **Format** : Mise en page, Modèle, Cascade.
+- **Affichage** : Aperçu.
+- **Aide** : À propos.
+- Petite barre d'icônes sous les menus : Entrée, Ouvrir, Enregistrer, ↶, ↷, Aperçu, PDF, ODT.
+- Ctrl+C (copier) et Ctrl+A (tout sélectionner) marchent dans le texte. Le texte de Marie ne peut pas être modifié.
+
 ## Sauvegarder le travail
 
 - « Enregistrer » : crée un fichier `.msb` (texte de Marie intact + tous les réglages).
@@ -31,20 +41,20 @@ py -m app.fenetre
 
 ## Styles en cascade
 
-- Bouton « Cascade » : choisir une police et une taille pour le texte sous les Titres.
+- Format → « Cascade » : choisir une police et une taille pour le texte sous les Titres.
 - Chaque paragraphe (rôle Paragraphe) sous un Titre les prend, jusqu'au Titre suivant. Gras, italique, souligné restent.
 - Un nouveau Titre suit tout seul. Avec Ctrl : seulement sous les Titres choisis.
 - « Enlever la cascade » remet la police et la taille par défaut.
 
 ## Sortie PDF
 
-- Bouton « PDF » : écrit le document tel qu'il apparaît dans l'« Aperçu » (police, paragraphes, rôles, page, en-tête et pied, numéros, listes, miroir, table des matières, modèles, cascade).
+- Fichier → « Écrire en PDF » (ou icône « PDF ») : écrit le document tel qu'il apparaît dans l'« Aperçu » (police, paragraphes, rôles, page, en-tête et pied, numéros, listes, miroir, table des matières, modèles, cascade).
 - Nom proposé : nom du travail en `.pdf`, dans le dossier de sortie s'il est choisi.
 - Le texte de Marie n'est jamais modifié. Une erreur d'écriture est affichée clairement.
 
 ## Sortie ODT (LibreOffice)
 
-- Bouton « ODT » : écrit un fichier `.odt` pour LibreOffice, avec toute la mise en forme (comme le PDF). Titre et Sous-titre deviennent de vrais titres LibreOffice.
+- Fichier → « Écrire en ODT » (ou icône « ODT ») : écrit un fichier `.odt` pour LibreOffice, avec toute la mise en forme (comme le PDF). Titre et Sous-titre deviennent de vrais titres LibreOffice.
 - En plus, dans « Mise en page » (ODT seulement) : colonnes (1 à 3), césure, éviter les lignes seules en haut ou en bas de page.
 - Table des matières : les numéros de page sont calculés par LibreOffice.
 - Le texte de Marie n'est jamais modifié. Une erreur d'écriture est affichée clairement.

@@ -9,6 +9,7 @@
 - [x] 4. Styles en cascade (`app/cascade.py`, bouton « Cascade »). Testé chez l'utilisateur.
 - [x] 5. Sortie PDF (`app/pdf.py`, bouton « PDF »). Testé chez l'utilisateur.
 - [x] 6. Sortie ODT (`app/odt.py`, bouton « ODT »), avec colonnes, césure, lignes seules. Testé chez l'utilisateur.
+- [x] Ranger les boutons : barre de menus (Fichier, Édition, Format, Affichage, Aide) + petite barre d'icônes ; Ctrl+O, Ctrl+S, Ctrl+Q ; Ctrl+C / Ctrl+A intacts. À tester chez l'utilisateur.
 - [ ] Ensuite : 7. Mode CSS avec les Mods, dans un nouveau fil.
 
 ## Ordre conseillé
@@ -34,7 +35,7 @@
 ## À faire
 - [ ] Plus tard : réglages des rôles personnalisables par l'utilisateur (police, taille, retrait, espaces avant/après, alignement…), selon ses goûts.
   - Noté au test de la cascade : le Titre garde la police par défaut, la cascade ne touche que le texte dessous. Pouvoir régler aussi la police du Titre.
-- [ ] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
+- [x] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
 
 ## Étape 1 — lecture et contrôle (format : `LEXIQUE.md` → `FINAL`)

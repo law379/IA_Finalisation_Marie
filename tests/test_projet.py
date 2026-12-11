@@ -108,7 +108,7 @@ class TestProjet(unittest.TestCase):
             self.assertEqual(morceaux(g.zone.document()), avant)
             self.assertEqual(g.mise_en_page, self.f.mise_en_page)
             self.assertTrue(g.texte_charge)
-            self.assertTrue(g.bouton_enregistrer.isEnabled())
+            self.assertTrue(g.action_enregistrer.isEnabled())
             # Les deux numéros de la liste suivent toujours (même liste)
             d = g.zone.document()
             self.assertEqual(d.findBlockByNumber(2).textList().objectIndex(),
@@ -147,9 +147,9 @@ class TestProjet(unittest.TestCase):
         self.assertEqual(self.f.chemin_projet, "")
 
     def test_enregistrer_desactive_sans_texte(self):
-        self.assertTrue(self.f.bouton_enregistrer.isEnabled())
+        self.assertTrue(self.f.action_enregistrer.isEnabled())
         self.f.annuler_travail()
-        self.assertFalse(self.f.bouton_enregistrer.isEnabled())
+        self.assertFalse(self.f.action_enregistrer.isEnabled())
         self.assertIsNone(self.f.octets_texte)
 
     # ---------- Fichiers abîmés : erreur claire, rien ne change ----------
