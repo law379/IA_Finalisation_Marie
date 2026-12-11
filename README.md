@@ -12,6 +12,19 @@ py -m pip install -r requirements.txt
 py -m app.fenetre
 ```
 
+## Fabriquer l'exécutable Windows (.exe)
+
+Une seule commande, dans le dossier du projet (PyInstaller sert seulement à fabriquer l'exe) :
+
+```
+py -m pip install pyinstaller ; py -m PyInstaller --onefile --windowed --name "Finalisation Marie" lancer.py
+```
+
+- Résultat : `dist\Finalisation Marie.exe`, un seul fichier, lancé d'un double-clic, sans Python.
+- Il démarre en quelques secondes. Il peut être copié n'importe où.
+- Les profils restent au même endroit sur le PC, que l'app soit lancée par Python ou par l'exe.
+- `build/`, `dist/` et `*.spec` ne vont jamais sur GitHub.
+
 ## Menus
 
 - **Fichier** : Entrée (fichiers de Marie), Ouvrir (Ctrl+O), Enregistrer (Ctrl+S), Dossier de sortie, Écrire en PDF, Écrire en ODT, Écrire (sortie préférée, Ctrl+E), Profils, Profil actif, Annuler le travail, Quitter (Ctrl+Q).

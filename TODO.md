@@ -12,6 +12,7 @@
 - [x] Ranger les boutons : barre de menus (Fichier, Édition, Format, Affichage, Aide) + petite barre d'icônes ; Ctrl+O, Ctrl+S, Ctrl+Q ; Ctrl+C / Ctrl+A intacts ; infos Entrée / Sortie / Page sur une seule ligne ; À propos avec l'auteur (law379) et la licence. Testé chez l'utilisateur.
 - [x] 7. Mode CSS (`app/css.py`, Affichage → « Mode CSS »). Testé chez l'utilisateur.
 - [x] 8. Profils utilisateur (`app/profils.py`, Fichier → « Profils… »). Testé chez l'utilisateur.
+- [ ] 9. Exécutable Windows : un seul fichier `Finalisation Marie.exe` (PyInstaller, `lancer.py`, commande dans le README). À tester chez l'utilisateur.
 
 ## Ordre conseillé
 1. Fichier `.msb` : on ne perd plus le travail. C'est la base du reste.
