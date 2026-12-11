@@ -10,3 +10,4 @@ dist/
 .idea/
 Thumbs.db
 desktop.ini
+*.spec

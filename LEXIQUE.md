@@ -14,6 +14,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Mise en forme (plus tard) |
 | SUIVI | Fichiers de suivi du projet |
 | FINAL | Format des fichiers écrits par Marie |
+| EXE | Exécutable Windows (.exe) |
 
 ## Emplacements
 | Mot-clé | Élément | Fichier | Note |
@@ -103,6 +104,8 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | SUIVI | Présentation du projet | `README.md` | But, lancement, licence |
 | SUIVI | Branche principale | `main` | Protégée : changements par pull request seulement |
 | SUIVI | Dépendances | `requirements.txt` | PySide6 |
+| EXE | Point de départ de l'exécutable | `lancer.py` | Appelle `main` de `app/fenetre.py` ; exe : `dist\Finalisation Marie.exe` (PyInstaller, un seul fichier, commande dans le README) |
+| EXE | Test du point de départ | `tests/test_lancer.py` | `lancer.main` est bien `app.fenetre.main` |
 | ECART | Tests (exemples inventés) | `tests/test_lecture.py` | `py -m unittest discover -s tests` |
 
 ## FINAL — format des fichiers (Marie version 546082b)
