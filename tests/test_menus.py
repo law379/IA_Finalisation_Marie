@@ -126,6 +126,8 @@ class TestMenus(unittest.TestCase):
             QMessageBox.about = ancien
         self.assertEqual(vu[0][0], "À propos")
         self.assertIn("jamais modifié", vu[0][1])
+        self.assertIn("law379", vu[0][1])
+        self.assertIn("PolyForm Noncommercial", vu[0][1])
         self.assertIs(module_fenetre.A_PROPOS, vu[0][1])
 
     def test_infos_sur_une_seule_ligne(self):

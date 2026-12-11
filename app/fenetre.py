@@ -886,7 +886,8 @@ A_PROPOS = (
     "ordre de lecture, police, paragraphes, rôles, page, modèles.<br>"
     "Sortie : PDF, ODT (LibreOffice) et fichier de travail .msb.<br><br>"
     "<b>Le texte de Marie n'est jamais modifié</b> : il est seulement remis dans l'ordre et mis en forme.<br><br>"
-    "Licence PolyForm Noncommercial 1.0.0."
+    "Auteur : law379 (https://github.com/law379)<br>"
+    "Licence PolyForm Noncommercial 1.0.0 : usage commercial seulement avec une licence accordée par l'auteur."
 )
 
 

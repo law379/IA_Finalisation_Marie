@@ -32,7 +32,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FENETRE | Menus Fichier, Édition, Format, Affichage, Aide | `app/fenetre.py` | `creer_actions` (`nouvelle_action`), `creer_menus` ; raccourcis Ctrl+O, Ctrl+S, Ctrl+Q ; Ctrl+C / Ctrl+A laissés à la zone de texte |
 | FENETRE | Barre d'icônes (sous les menus) | `app/fenetre.py` | `creer_barre_icones` : Entrée, Ouvrir, Enregistrer, Annuler, Rétablir, Aperçu, PDF, ODT |
 | FENETRE | Ligne d'infos Entrée / Sortie / Page | `app/fenetre.py` | `LigneInfos` (une ligne, retour à la ligne sur petit écran), `MorceauInfo` ; `info_entree`, `info_sortie`, `info_page` |
-| FENETRE | Aide → À propos | `app/fenetre.py` | `a_propos`, texte `A_PROPOS` |
+| FENETRE | Aide → À propos | `app/fenetre.py` | `a_propos`, texte `A_PROPOS` (auteur law379, licence) |
 | FENETRE | Tests des menus | `tests/test_menus.py` | menus, barre d'icônes, raccourcis, Ctrl+A / Ctrl+C |
 | SORTIE | Choix du dossier seulement | `app/fenetre.py` | `choisir_sortie`, rien n'est écrit |
 | SORTIE | Formats décidés (PDF, ODT, `.msb`) | `TODO.md` | Section « Sortie » |
