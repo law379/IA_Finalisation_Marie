@@ -14,14 +14,26 @@ py -m app.fenetre
 
 ## Menus
 
-- **Fichier** : Entrée (fichiers de Marie), Ouvrir (Ctrl+O), Enregistrer (Ctrl+S), Dossier de sortie, Écrire en PDF, Écrire en ODT, Annuler le travail, Quitter (Ctrl+Q).
+- **Fichier** : Entrée (fichiers de Marie), Ouvrir (Ctrl+O), Enregistrer (Ctrl+S), Dossier de sortie, Écrire en PDF, Écrire en ODT, Écrire (sortie préférée, Ctrl+E), Profils, Profil actif, Annuler le travail, Quitter (Ctrl+Q).
 - **Édition** : ↶ Annuler (Ctrl+Z), ↷ Rétablir (Ctrl+Y).
-- **Format** : Mise en page, Modèle, Cascade.
+- **Format** : Mise en page, Modèle, Cascade, Appliquer le profil actif.
 - **Affichage** : Aperçu, Mode CSS.
 - **Aide** : À propos (auteur law379, licence).
 - Petite barre d'icônes sous les menus : Entrée, Ouvrir, Enregistrer, ↶, ↷, Aperçu, PDF, ODT.
-- Entrée, Sortie et Page s'affichent sur une seule ligne, qui passe à la ligne sur un petit écran.
+- Entrée, Sortie, Page et Profil s'affichent sur une seule ligne, qui passe à la ligne sur un petit écran.
 - Ctrl+C (copier) et Ctrl+A (tout sélectionner) marchent dans le texte. Le texte de Marie ne peut pas être modifié.
+
+## Profils
+
+- Un profil garde votre façon de travailler, sous un nom (ex. « Mon roman », « Mes lettres ») :
+  - le texte par défaut et chaque rôle (Titre, Sous-titre, Citation, Date, Signature) : police, taille, gras, italique, souligné, barré, alignement, interligne, espaces, retrait, marges ;
+  - la page : tous les réglages de « Mise en page » ;
+  - un modèle (aucun, roman, CV, lettre, poème, journal) : il remplit la page et le texte, puis tout reste modifiable ;
+  - des habitudes : dossier d'entrée, dossier de sortie, sortie préférée (PDF ou ODT, avec Ctrl+E), mode CSS ouvert, cascade sous les Titres.
+- Fichier → « Profils… » : nouveau, depuis le travail en cours, modifier, copier, renommer, supprimer, rendre actif.
+- Le profil actif s'applique tout seul à chaque nouveau texte. Un rôle donné ensuite prend ses réglages. L'app s'en souvient à la prochaine ouverture.
+- Format → « Appliquer le profil actif » : met ses réglages sur le travail affiché (un seul Ctrl+Z pour revenir).
+- Les profils sont gardés sur votre PC (fichier `profils.json` dans le dossier de l'application). Un fichier abîmé est signalé et jamais écrasé.
 
 ## Mode CSS
 

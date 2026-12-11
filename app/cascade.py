@@ -134,11 +134,11 @@ def _mettre_police(bloc, police, taille, recue):
     QTextCursor(bloc).setBlockFormat(para)
 
 
-def cascader(document, police_defaut):
+def cascader(document, police_defaut, taille_defaut=TAILLE_DEFAUT):
     """Met chaque Paragraphe à jour selon le Titre au-dessus.
 
     - Entre dans une cascade (ou la cascade a changé) : police et taille de la cascade.
-    - Sort d'une cascade : police et taille par défaut.
+    - Sort d'une cascade : police et taille par défaut (celles du profil s'il y en a un).
     - Rien n'a changé : le paragraphe n'est pas touché (un réglage fait à la main reste).
     Renvoie le nombre de paragraphes changés.
     """
@@ -155,7 +155,7 @@ def cascader(document, police_defaut):
             recue = _recue(bloc)
             if actuelle != recue:
                 if actuelle is None:
-                    _mettre_police(bloc, police_defaut, TAILLE_DEFAUT, None)
+                    _mettre_police(bloc, police_defaut, taille_defaut, None)
                 else:
                     _mettre_police(bloc, actuelle[0], actuelle[1], actuelle)
                 changes += 1

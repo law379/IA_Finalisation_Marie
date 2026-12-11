@@ -28,9 +28,9 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | ECART | Bloc manquant / en trop | `app/lecture.py` | `comparer` |
 | ENTREE | Tout lire et contrôler | `app/lecture.py` | `charger` → (paragraphes, erreurs) |
 | FENETRE | Fenêtre, Entrée / Dossier de sortie (menu Fichier) | `app/fenetre.py` | Lancer : `py -m app.fenetre` ; `choisir_entree`, `choisir_sortie` |
-| FENETRE | Menus Fichier, Édition, Format, Affichage (Aperçu, Mode CSS), Aide | `app/fenetre.py` | `creer_actions` (`nouvelle_action`), `creer_menus` ; raccourcis Ctrl+O, Ctrl+S, Ctrl+Q ; Ctrl+C / Ctrl+A laissés à la zone de texte |
+| FENETRE | Menus Fichier, Édition, Format, Affichage (Aperçu, Mode CSS), Aide | `app/fenetre.py` | `creer_actions` (`nouvelle_action`), `creer_menus` ; raccourcis Ctrl+O, Ctrl+S, Ctrl+Q, Ctrl+E ; Ctrl+C / Ctrl+A laissés à la zone de texte |
 | FENETRE | Barre d'icônes (sous les menus) | `app/fenetre.py` | `creer_barre_icones` : Entrée, Ouvrir, Enregistrer, Annuler, Rétablir, Aperçu, PDF, ODT |
-| FENETRE | Ligne d'infos Entrée / Sortie / Page | `app/fenetre.py` | `LigneInfos` (une ligne, retour à la ligne sur petit écran), `MorceauInfo` ; `info_entree`, `info_sortie`, `info_page` |
+| FENETRE | Ligne d'infos Entrée / Sortie / Page / Profil | `app/fenetre.py` | `LigneInfos` (une ligne, retour à la ligne sur petit écran), `MorceauInfo` ; `info_entree`, `info_sortie`, `info_page` |
 | FENETRE | Aide → À propos | `app/fenetre.py` | `a_propos`, texte `A_PROPOS` (auteur law379, licence) |
 | FENETRE | Tests des menus | `tests/test_menus.py` | menus, barre d'icônes, raccourcis, Ctrl+A / Ctrl+C |
 | SORTIE | Choix du dossier seulement | `app/fenetre.py` | `choisir_sortie`, rien n'est écrit |
@@ -64,7 +64,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Réglage table des matières | `app/page.py` | Champs `sommaire` (aucun / debut / apres_premiere) et `sommaire_titres_seuls` de `MiseEnPage` ; groupe « Table des matières » dans `DialogueMiseEnPage` |
 | FORME | Découpe des pages à l'aperçu | `app/page.py` | `imprimer` : zone de chaque page réduite de 1 px (évite le texte caché en double) |
 | FORME | Tests Table des matières | `tests/test_sommaire.py` | Sans écran, exemple inventé |
-| FORME | Modèles (roman, CV, lettre, poème, journal) | `app/modeles.py` | `MODELES`, `appliquer_modele` (page + paragraphes de rôle Paragraphe + nouvelle page des Titres/Dates) |
+| FORME | Modèles (roman, CV, lettre, poème, journal) | `app/modeles.py` | `MODELES`, `appliquer_modele` (page + paragraphes de rôle Paragraphe + nouvelle page des Titres/Dates) ; aussi un réglage à l'intérieur d'un profil |
 | FORME | Format → « Modèle » | `app/fenetre.py` | `menu_modele`, `actions_modele`, `appliquer_modele` |
 | FORME | Tests Modèles | `tests/test_modeles.py` | Sans écran, exemple inventé |
 | FORME | Page 1 vide (couverture) | `app/fenetre.py` | « Nouvelle page » sur le 1er paragraphe : voulu, gardé à l'aperçu |
@@ -75,11 +75,18 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Multisélection avec Ctrl (morceaux) | `app/multiselection.py` | `Morceaux` (`ajouter`, `retirer_a`, `vider`, `curseurs`), `blocs_des_curseurs`, `surlignages` (affichage seulement) |
 | FORME | Souris / clavier de la multisélection | `app/fenetre.py` | `ZoneTexte` : `mousePressEvent`, `mouseReleaseEvent`, `keyPressEvent` (Échap), `garder_selection`, `vider_morceaux` |
 | FORME | Où appliquer un outil | `app/fenetre.py` | `cibles` : morceaux choisis (+ sélection en cours), sinon sélection ou curseur ; un seul pas d'historique |
-| FORME | Styles en cascade (police + taille sous un Titre) | `app/cascade.py` | `regler`, `enlever`, `heriter`, `cascader`, `lire_cascade`, `titres`, `DialogueCascade`, `ErreurCascade` ; gardé dans les paragraphes (propriétés Qt) donc dans le .msb et l'historique |
+| FORME | Styles en cascade (police + taille sous un Titre) | `app/cascade.py` | `regler`, `enlever`, `heriter`, `cascader` (police et taille hors cascade : celles du profil actif), `lire_cascade`, `titres`, `DialogueCascade`, `ErreurCascade` ; gardé dans les paragraphes (propriétés Qt) donc dans le .msb et l'historique |
 | FORME | Format → « Cascade » | `app/fenetre.py` | `regler_cascade`, `titres_vises` (Ctrl : Titres choisis, sinon tous) ; `appliquer_role` relance `cascader` |
 | FORME | Mode CSS (document <-> CSS) | `app/css.py` | `vers_css`, `lire_css`, `page_depuis_css`, `appliquer`, `ErreurCss`, `PROPRIETES` (CSS -> réglages), `FORMATS_CSS`, `polices_permises` |
 | FORME | Panneau « Mode CSS » | `app/css.py` / `app/fenetre.py` | `PanneauCss` (éditeur, Appliquer, Relire, message) ; Affichage → « Mode CSS » : `action_css`, `basculer_css`, `relire_css`, `maj_css` (appelé par `retenir` et `remettre_etat`), `appliquer_css` |
 | FORME | Tests mode CSS | `tests/test_css.py` | Sans écran, exemple inventé |
+| FORME | Profils utilisateur (données, fichier) | `app/profils.py` | `Profil`, `roles_depart`, `remplir_avec_modele`, `verifier_nom`, `verifier_roles`, `profil_en_dict` / `dict_en_profil`, `lire_profils` / `ecrire_profils`, `fichier_profils` (`profils.json` dans le dossier de l'app, hors dépôt), `ErreurProfil` |
+| FORME | Profil -> document, document -> profil | `app/profils.py` | `appliquer_profil` (rôles, page, sauts du modèle, cascade), `profil_du_travail` |
+| FORME | Fenêtres « Profils » et « Profil » | `app/profils.py` | `DialogueProfils` (liste, boutons), `DialogueProfil` (onglets Texte et rôles, Page, Modèle, Habitudes) |
+| FORME | Profils dans la fenêtre | `app/fenetre.py` | `Fenetre(chemin_profils)` (None = rien d'écrit, pour les tests) ; `gerer_profils`, `choisir_profil_actif`, `garder_profils`, `appliquer_profil_actif`, `profil_actif`, `reglages_roles`, `texte_defaut`, `dossier_entree`, `habitudes_sortie`, `sortie_preferee` (Ctrl+E), `maj_profils` ; info « Profil : … » |
+| FORME | Réglages d'un rôle venant d'un profil | `app/roles.py` | `format_bloc_role(cle, reglages)`, `format_texte_role(cle, police, reglages)` |
+| FORME | Nouvelle page des Titres / Dates d'un modèle | `app/modeles.py` | `appliquer_sauts` (utilisé aussi par les profils) |
+| FORME | Tests profils | `tests/test_profils.py` | Sans écran, exemple inventé, fichier de profils provisoire |
 | FORME | Tests cascade | `tests/test_cascade.py` | Sans écran, exemple inventé |
 | FORME | Liste sur des paragraphes séparés | `app/forme.py` | `mettre_blocs_en_liste` |
 | FORME | Tests multisélection | `tests/test_multiselection.py` | Sans écran, exemple inventé |

@@ -11,6 +11,7 @@
 - [x] 6. Sortie ODT (`app/odt.py`, bouton « ODT »), avec colonnes, césure, lignes seules. Testé chez l'utilisateur.
 - [x] Ranger les boutons : barre de menus (Fichier, Édition, Format, Affichage, Aide) + petite barre d'icônes ; Ctrl+O, Ctrl+S, Ctrl+Q ; Ctrl+C / Ctrl+A intacts ; infos Entrée / Sortie / Page sur une seule ligne ; À propos avec l'auteur (law379) et la licence. Testé chez l'utilisateur.
 - [x] 7. Mode CSS (`app/css.py`, Affichage → « Mode CSS »). Testé chez l'utilisateur.
+- [ ] 8. Profils utilisateur (`app/profils.py`, Fichier → « Profils… »). À tester chez l'utilisateur.
 
 ## Ordre conseillé
 1. Fichier `.msb` : on ne perd plus le travail. C'est la base du reste.
@@ -33,9 +34,9 @@
 - [x] Mode CSS, à activer ou désactiver, pour régler la mise en forme.
 
 ## À faire
-- [ ] Plus tard : réglages des rôles personnalisables par l'utilisateur (police, taille, retrait, espaces avant/après, alignement…), selon ses goûts.
-  - Noté au test de la cascade : le Titre garde la police par défaut, la cascade ne touche que le texte dessous. Pouvoir régler aussi la police du Titre. → Possible avec le mode CSS (`titre { font-family: … }`).
-  - Reste : un paragraphe qui reçoit un rôle plus tard prend le réglage de départ du rôle, pas celui du CSS.
+- [x] Réglages des rôles personnalisables par l'utilisateur → fait avec les profils (chantier 8).
+  - Un rôle donné plus tard prend le réglage du profil actif.
+  - Reste : sans profil actif, un rôle donné plus tard prend le réglage de départ, pas celui écrit dans le CSS.
 - [x] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
 
@@ -124,6 +125,7 @@
 - [ ] Liste ouverte : ajouter en cours de route les éléments utiles.
 
 ## Fait
+- [x] Profils utilisateur (« profil » = façon de travailler de l'utilisateur, plus large qu'un modèle). Un profil, sous un nom : texte par défaut et chaque rôle (police, taille, gras…, alignement, interligne, espaces, retrait, marges), page (tous les réglages de « Mise en page »), modèle (aucun, roman, CV, lettre, poème, journal : remplit page et texte, met Titres ou Dates sur nouvelle page), habitudes (dossier d'entrée, dossier de sortie, sortie préférée PDF/ODT avec Ctrl+E, mode CSS ouvert, cascade). Profil actif : appliqué à chaque nouveau texte, retenu à la prochaine ouverture. Fichier → « Profils… » (nouveau, depuis le travail en cours, modifier, copier, renommer, supprimer, rendre actif) et « Profil actif » ; Format → « Appliquer le profil actif » (un pas d'Annuler). Gardés sur le PC (`profils.json`, dossier de l'app), jamais dans le dépôt. Fichier abîmé : message, jamais écrasé.
 - [x] Mode CSS : Affichage → « Mode CSS », panneau à droite. Montre les réglages actuels en CSS : une règle par rôle (police, taille, gras, italique, souligné/barré, alignement, interligne, espaces avant/après, retrait, nouvelle page, marges gauche/droite) + `@page` (format, orientation, marges). « Appliquer » : un seul pas d'Annuler, seules les valeurs qui changent. Valeur différente selon les paragraphes : écrite en commentaire « varie ». Menus → le CSS suit ; CSS modifié non appliqué jamais écrasé (message, bouton « Relire »). Erreur : ligne indiquée, curseur dessus, rien n'est appliqué.
 - [x] Sortie ODT : bouton « ODT » (LibreOffice). Toute la mise en forme ; Titre / Sous-titre = vrais titres ; table des matières avec numéros calculés par LibreOffice ; page 1 vide gardée (saut sur le 1er paragraphe). « Mise en page » → « Sortie ODT seulement » : colonnes (1 à 3, écart 1 cm), césure (français), éviter les lignes seules (par défaut : 1 colonne, pas de césure, lignes seules évitées). Les anciens .msb s'ouvrent (réglages de départ). Fichier provisoire vérifié, erreur claire sinon.
 - [x] Sortie PDF : bouton « PDF ». Même dessin que l'aperçu (toute la mise en forme). Nom proposé : nom du travail en .pdf, dans le dossier de sortie s'il est choisi. Écrit d'abord un fichier provisoire, vérifié, puis mis à la place. Erreur claire sinon (dossier introuvable, fichier ouvert ailleurs, marges trop grandes).
