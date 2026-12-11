@@ -7,19 +7,20 @@
 - [x] 2. Annuler / Rétablir (`app/historique.py`). Testé chez l'utilisateur.
 - [x] 3. Multisélection avec Ctrl (`app/multiselection.py`). Testé chez l'utilisateur.
 - [x] 4. Styles en cascade (`app/cascade.py`, bouton « Cascade »). Testé chez l'utilisateur.
-- [ ] Ensuite : 5. Sortie PDF, dans un nouveau fil.
+- [x] 5. Sortie PDF (`app/pdf.py`, bouton « PDF »). À tester chez l'utilisateur.
+- [ ] Ensuite : 6. Sortie ODT, dans un nouveau fil.
 
 ## Ordre conseillé
 1. Fichier `.msb` : on ne perd plus le travail. C'est la base du reste.
 2. Annuler / Rétablir : fait (`app/historique.py`).
 3. Multisélection avec Ctrl : fait (`app/multiselection.py`).
 4. Styles en cascade : fait (`app/cascade.py`).
-5. Sortie PDF (Qt sait déjà le faire).
+5. Sortie PDF : fait (`app/pdf.py`).
 6. Sortie ODT, avec colonnes, césure, lignes seules.
 7. Mode CSS, avec les Mods (le plus gros).
 
 ## Sortie (mot-clé `SORTIE`)
-- [ ] PDF.
+- [x] PDF : bouton « PDF », même rendu que l'« Aperçu ».
 - [ ] ODT (LibreOffice). Pas de .docx.
 - [x] Fichier de projet `.msb` : garde le texte de Marie intact et tous les réglages, pour rouvrir le travail plus tard.
 - [ ] Rattachés à la sortie : colonnes, césure, lignes seules en haut ou en bas de page.
@@ -123,6 +124,7 @@
 - [ ] Liste ouverte : ajouter en cours de route les éléments utiles.
 
 ## Fait
+- [x] Sortie PDF : bouton « PDF ». Même dessin que l'aperçu (toute la mise en forme). Nom proposé : nom du travail en .pdf, dans le dossier de sortie s'il est choisi. Écrit d'abord un fichier provisoire, vérifié, puis mis à la place. Erreur claire sinon (dossier introuvable, fichier ouvert ailleurs, marges trop grandes).
 - [x] Styles en cascade : bouton « Cascade » (police + taille). Paragraphes sous un Titre, jusqu'au Titre suivant ; Sous-titre ne coupe pas. Nouveau Titre : prend la cascade du Titre au-dessus (sinon du dessous). Ctrl : seulement les Titres choisis. Un réglage à la main reste. Un seul pas d'Annuler, gardé dans le .msb.
 - [x] Multisélection : Ctrl + glisser ajoute un morceau, Ctrl + clic l'enlève, clic simple ou Échap vide. Chaque outil s'applique à tous les morceaux, en un seul pas d'Annuler.
 - [x] Annuler / Rétablir la mise en forme (Ctrl+Z / Ctrl+Y ou Ctrl+Maj+Z, boutons ↶ ↷). 100 pas. Remis à zéro : nouveau texte, ouverture d'un .msb, « Annuler le travail ». Jamais le texte.

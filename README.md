@@ -36,6 +36,12 @@ py -m app.fenetre
 - Un nouveau Titre suit tout seul. Avec Ctrl : seulement sous les Titres choisis.
 - « Enlever la cascade » remet la police et la taille par défaut.
 
+## Sortie PDF
+
+- Bouton « PDF » : écrit le document tel qu'il apparaît dans l'« Aperçu » (police, paragraphes, rôles, page, en-tête et pied, numéros, listes, miroir, table des matières, modèles, cascade).
+- Nom proposé : nom du travail en `.pdf`, dans le dossier de sortie s'il est choisi.
+- Le texte de Marie n'est jamais modifié. Une erreur d'écriture est affichée clairement.
+
 ## Licence
 
 PolyForm Noncommercial 1.0.0 (voir `LICENSE`).
