@@ -9,7 +9,7 @@
 - [x] 4. Styles en cascade (`app/cascade.py`, bouton « Cascade »). Testé chez l'utilisateur.
 - [x] 5. Sortie PDF (`app/pdf.py`, bouton « PDF »). Testé chez l'utilisateur.
 - [x] 6. Sortie ODT (`app/odt.py`, bouton « ODT »), avec colonnes, césure, lignes seules. Testé chez l'utilisateur.
-- [x] Ranger les boutons : barre de menus (Fichier, Édition, Format, Affichage, Aide) + petite barre d'icônes ; Ctrl+O, Ctrl+S, Ctrl+Q ; Ctrl+C / Ctrl+A intacts ; infos Entrée / Sortie / Page sur une seule ligne. À tester chez l'utilisateur.
+- [x] Ranger les boutons : barre de menus (Fichier, Édition, Format, Affichage, Aide) + petite barre d'icônes ; Ctrl+O, Ctrl+S, Ctrl+Q ; Ctrl+C / Ctrl+A intacts ; infos Entrée / Sortie / Page sur une seule ligne ; À propos avec l'auteur (law379) et la licence. Testé chez l'utilisateur.
 - [ ] Ensuite : 7. Mode CSS avec les Mods, dans un nouveau fil.
 
 ## Ordre conseillé
