@@ -76,6 +76,7 @@ from app.lecture import charger
 from app.modeles import MODELES, appliquer_modele, nom_modele
 from app.multiselection import Morceaux, blocs_des_curseurs, surlignages
 from app.page import DialogueMiseEnPage, MiseEnPage, montrer_apercu
+from app.odt import EXTENSION_ODT, ErreurOdt, exporter_odt, nom_odt
 from app.pdf import EXTENSION_PDF, ErreurPdf, exporter_pdf, nom_pdf
 from app.projet import EXTENSION, ErreurProjet, enregistrer, ouvrir, restaurer_document
 from app.roles import ROLE_DEFAUT, ROLES, format_bloc_role, format_texte_role, lire_role, nom_role
@@ -218,6 +219,10 @@ class Fenetre(QMainWindow):
         self.bouton_pdf.setToolTip("Écrire le document mis en forme en PDF (comme l'aperçu)")
         self.bouton_pdf.clicked.connect(self.sortie_pdf)
         self.bouton_pdf.setEnabled(False)
+        self.bouton_odt = QPushButton("ODT")
+        self.bouton_odt.setToolTip("Écrire le document mis en forme en ODT (LibreOffice), avec colonnes, césure, lignes seules")
+        self.bouton_odt.clicked.connect(self.sortie_odt)
+        self.bouton_odt.setEnabled(False)
         self.choix_modele = QComboBox()
         self.choix_modele.setToolTip("Modèle : règle d'un coup la page et les paragraphes (texte inchangé)")
         self.choix_modele.addItem("Modèle…", None)
@@ -259,6 +264,7 @@ class Fenetre(QMainWindow):
         boutons.addWidget(self.bouton_page)
         boutons.addWidget(self.bouton_apercu)
         boutons.addWidget(self.bouton_pdf)
+        boutons.addWidget(self.bouton_odt)
         boutons.addWidget(self.choix_modele)
         boutons.addWidget(self.bouton_cascade)
         boutons.addStretch()
@@ -283,6 +289,7 @@ class Fenetre(QMainWindow):
         self.barre_paragraphe.setEnabled(actif)
         self.bouton_apercu.setEnabled(actif)
         self.bouton_pdf.setEnabled(actif)
+        self.bouton_odt.setEnabled(actif)
         self.bouton_enregistrer.setEnabled(actif)
         self.choix_modele.setEnabled(actif)
         self.bouton_cascade.setEnabled(actif)
@@ -711,6 +718,22 @@ class Fenetre(QMainWindow):
             QMessageBox.critical(self, "PDF impossible", str(e))
             return
         QMessageBox.information(self, "PDF écrit", f"PDF écrit ({total} pages) :\n{chemin}")
+
+    def sortie_odt(self):
+        """Bouton « ODT » : écrit le document mis en forme pour LibreOffice."""
+        if not self.texte_charge:
+            return
+        chemin, _ = QFileDialog.getSaveFileName(
+            self, "Écrire l'ODT", nom_odt(self.chemin_projet, self.dossier_sortie), f"ODT – LibreOffice (*{EXTENSION_ODT})"
+        )
+        if not chemin:
+            return
+        try:
+            chemin = exporter_odt(self.zone.document(), self.mise_en_page, chemin)
+        except ErreurOdt as e:
+            QMessageBox.critical(self, "ODT impossible", str(e))
+            return
+        QMessageBox.information(self, "ODT écrit", f"ODT écrit :\n{chemin}")
 
     def annuler_travail(self):
         self.dossier_sortie = None

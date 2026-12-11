@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from app.champs import ChampDecimal
+from app.champs import ChampDecimal, ChampEntier
 from app.sommaire import PLACES_SOMMAIRE, ajouter_sommaire
 
 # nom affiché : (largeur, hauteur) en cm, en portrait
@@ -37,6 +37,7 @@ FORMATS = {
     "Livre (13 × 20 cm)": (13.0, 20.0),
 }
 MARGE_MAX = 10.0  # cm
+COLONNES_MAX = 3
 
 # clé : nom affiché
 POSITIONS_NUMERO = {
@@ -65,6 +66,10 @@ class MiseEnPage:
     miroir: bool = False  # livre : gauche = intérieur, droite = extérieur
     sommaire: str = "aucun"  # table des matières : aucun, debut, apres_premiere
     sommaire_titres_seuls: bool = False
+    # Sortie ODT seulement (Qt ne sait pas les montrer à l'aperçu ni dans le PDF) :
+    colonnes: int = 1  # 1, 2 ou 3
+    cesure: bool = False  # coupure des mots en fin de ligne
+    eviter_lignes_seules: bool = True  # pas de ligne seule en haut ou en bas de page
 
     def resume(self):
         orientation = "paysage" if self.paysage else "portrait"
@@ -85,6 +90,10 @@ class MiseEnPage:
             extras.append("numéros " + POSITIONS_NUMERO[self.numero].lower())
         if self.sommaire != "aucun":
             extras.append("table des matières " + PLACES_SOMMAIRE[self.sommaire].lower())
+        if self.colonnes > 1:
+            extras.append(f"{self.colonnes} colonnes (ODT)")
+        if self.cesure:
+            extras.append("césure (ODT)")
         if extras:
             texte += " ; " + ", ".join(extras)
         return texte
@@ -321,6 +330,19 @@ class DialogueMiseEnPage(QDialog):
         f3.addRow("Place", self.choix_sommaire)
         f3.addRow(self.titres_seuls)
 
+        # Sortie ODT seulement
+        self.colonnes = ChampEntier(1, COLONNES_MAX, "", "Nombre de colonnes (ODT seulement)")
+        self.colonnes.setValue(mp.colonnes)
+        self.cesure = QCheckBox("Césure : couper les mots en fin de ligne")
+        self.cesure.setChecked(mp.cesure)
+        self.lignes_seules = QCheckBox("Éviter une ligne seule en haut ou en bas de page")
+        self.lignes_seules.setChecked(mp.eviter_lignes_seules)
+        cadre_odt = QGroupBox("Sortie ODT seulement (pas visible à l'aperçu ni dans le PDF)")
+        f4 = QFormLayout(cadre_odt)
+        f4.addRow("Colonnes", self.colonnes)
+        f4.addRow(self.cesure)
+        f4.addRow(self.lignes_seules)
+
         cadre = QGroupBox("En-tête et pied de page")
         f2 = QFormLayout(cadre)
         f2.addRow("En-tête", self.entete)
@@ -338,6 +360,7 @@ class DialogueMiseEnPage(QDialog):
         plan.addLayout(formulaire)
         plan.addWidget(cadre)
         plan.addWidget(cadre_sommaire)
+        plan.addWidget(cadre_odt)
         plan.addWidget(boutons)
 
     def nommer_marges(self, miroir):
@@ -356,5 +379,8 @@ class DialogueMiseEnPage(QDialog):
             miroir=self.miroir.isChecked(),
             sommaire=self.choix_sommaire.currentData(),
             sommaire_titres_seuls=self.titres_seuls.isChecked(),
+            colonnes=self.colonnes.value(),
+            cesure=self.cesure.isChecked(),
+            eviter_lignes_seules=self.lignes_seules.isChecked(),
             **{cle: champ.value() for cle, champ in self.marges.items()},
         )

@@ -20,7 +20,10 @@ from dataclasses import asdict, fields
 from PySide6.QtCore import QByteArray, QDataStream, QIODevice
 from PySide6.QtGui import QTextBlockFormat, QTextCharFormat, QTextCursor, QTextFormat, QTextListFormat
 
-from app.page import MiseEnPage
+from app.page import COLONNES_MAX, MiseEnPage
+
+# Réglages ajoutés avec la sortie ODT (absents des anciens .msb).
+AJOUTS_ODT = ("colonnes", "cesure", "eviter_lignes_seules")
 
 EXTENSION = ".msb"
 VERSION_MSB = 1
@@ -221,11 +224,13 @@ def dict_en_page(dico):
     if not isinstance(dico, dict):
         raise ErreurProjet("Réglages de page abîmés.")
     attendus = {f.name for f in fields(MiseEnPage)}
+    # Un .msb écrit avant la sortie ODT n'a pas ces réglages : ils prennent leur valeur de départ.
+    defaut = MiseEnPage()
+    dico = {**{c: getattr(defaut, c) for c in AJOUTS_ODT if c not in dico}, **dico}
     if set(dico) != attendus:
         manque = sorted(attendus - set(dico))
         trop = sorted(set(dico) - attendus)
         raise ErreurProjet(f"Réglages de page différents : manque {manque}, en trop {trop}.")
-    defaut = MiseEnPage()
     valeurs = {}
     for f in fields(MiseEnPage):
         v = dico[f.name]
@@ -240,6 +245,8 @@ def dict_en_page(dico):
         if not ok:
             raise ErreurProjet(f"Réglage de page invalide : « {f.name} ».")
         valeurs[f.name] = v
+    if not 1 <= valeurs["colonnes"] <= COLONNES_MAX:
+        raise ErreurProjet(f"Réglage de page invalide : « colonnes » ({valeurs['colonnes']}).")
     return MiseEnPage(**valeurs)
 
 

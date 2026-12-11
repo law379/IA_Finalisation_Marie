@@ -30,10 +30,18 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | ENTREE | Tout lire et contrôler | `app/lecture.py` | `charger` → (paragraphes, erreurs) |
 | FENETRE | Fenêtre, boutons Entrée / Sortie | `app/fenetre.py` | Lancer : `py -m app.fenetre` |
 | SORTIE | Choix du dossier seulement | `app/fenetre.py` | `choisir_sortie`, rien n'est écrit |
-| SORTIE | Formats décidés (PDF, ODT, `.msb`) | `TODO.md` | Section « Sortie » ; ODT pas encore codé |
+| SORTIE | Formats décidés (PDF, ODT, `.msb`) | `TODO.md` | Section « Sortie » |
 | SORTIE | Écriture du PDF | `app/pdf.py` | `exporter_pdf` (même dessin que l'aperçu : `imprimante` + `imprimer`), `nom_pdf`, `ErreurPdf`, `EXTENSION_PDF` |
 | SORTIE | Bouton « PDF » | `app/fenetre.py` | `sortie_pdf` ; actif seulement avec un texte |
 | SORTIE | Tests PDF | `tests/test_pdf.py` | Sans écran, exemple inventé ; texte relu par `texte_du_pdf` (lecteur simple, sans outil extérieur, marche aussi sous Windows) ; `charger_une_police` : police de Windows en mode sans écran |
+| SORTIE | Écriture de l'ODT (LibreOffice) | `app/odt.py` | `exporter_odt`, `nom_odt`, `ErreurOdt`, `EXTENSION_ODT`, `verifier` ; XML écrit à la main (pas l'outil ODF de Qt, qui abîme les retours internes) ; `texte_odf` garde chaque espace, tabulation, retour interne |
+| SORTIE | Styles ODT (page, en-tête, pied, colonnes, césure, lignes seules) | `app/odt.py` | `_styles`, `_mise_en_page_xml`, `_bandeaux` ; pages maîtresses `Standard` et `Premiere` (rien sur la 1re page) |
+| SORTIE | Corps ODT (paragraphes, titres, listes, table des matières) | `app/odt.py` | `_corps`, `_contenu`, `_styles_listes`, `_sommaire` (numéros = renvois `bookmark-ref`, recalculés par LibreOffice) |
+| SORTIE | Réglages LibreOffice dans l'ODT | `app/odt.py` | `REGLAGES_LIBREOFFICE` (settings.xml) : ligne de poème non étirée si justifié, tabulations depuis la marge ; `xmlns:ooo` obligatoire sinon ignoré |
+| SORTIE | Bouton « ODT » | `app/fenetre.py` | `sortie_odt` ; actif seulement avec un texte |
+| SORTIE | Tests ODT | `tests/test_odt.py` | Sans écran, exemple inventé ; texte relu dans le XML (`_texte`) et comparé caractère par caractère |
+| FORME | Colonnes, césure, lignes seules (ODT seulement) | `app/page.py` | Champs `colonnes`, `cesure`, `eviter_lignes_seules` de `MiseEnPage` ; groupe « Sortie ODT seulement » de `DialogueMiseEnPage` ; `COLONNES_MAX` |
+| SORTIE | Anciens `.msb` sans réglages ODT | `app/projet.py` | `AJOUTS_ODT` : valeurs de départ si absents ; `dict_en_page` refuse colonnes hors 1..3 |
 | FORME | Marges trop grandes refusées | `app/page.py` | `imprimante` : zone imprimable vide → erreur (aperçu et PDF) |
 | SORTIE | Fichier de projet `.msb` | `app/projet.py` | `enregistrer`, `ouvrir`, `decrire_document`, `restaurer_document`, `ErreurProjet` ; archive : `texte.txt` + `order.json` (octet par octet) + `reglages.json` |
 | FENETRE | Boutons « Enregistrer » / « Ouvrir » (.msb) | `app/fenetre.py` | `enregistrer_projet`, `ouvrir_projet`, `charger_projet` (essai sur une copie, rien ne change si erreur) ; `remplir` met le texte ; `chemin_projet` = nom proposé (le .msb en cours, sinon nom du fichier de Marie en .msb) |
