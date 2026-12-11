@@ -5,7 +5,7 @@ Menus (les fonctions sont rangées, aucune n'est perdue) :
   Dossier de sortie, Écrire en PDF, Écrire en ODT, Annuler le travail, Quitter (Ctrl+Q).
 - Édition : Annuler / Rétablir (Ctrl+Z / Ctrl+Y) : la mise en forme seulement, jamais le texte.
 - Format : Mise en page, Modèle (roman, CV, lettre, poème, journal), Cascade.
-- Affichage : Aperçu (vraies pages).
+- Affichage : Aperçu (vraies pages), Mode CSS (panneau à droite, voir `app/css.py`).
 - Aide : À propos.
 Barre d'icônes : Entrée, Ouvrir, Enregistrer, Annuler, Rétablir, Aperçu, PDF, ODT.
 Ctrl+C (copier) et Ctrl+A (tout sélectionner) restent ceux de la zone de texte.
@@ -18,6 +18,7 @@ Affichage : le texte dans l'ordre de lecture, ou la liste des erreurs.
 """
 
 import os
+import re
 import sys
 import tempfile
 
@@ -72,6 +73,7 @@ from app.cascade import (
     ROLE_TITRE, DialogueCascade, ErreurCascade, cascader, enlever, heriter, lire_cascade, regler, titres,
 )
 from app.champs import ChampDecimal, ChampEntier
+from app.css import ErreurCss, PanneauCss, appliquer as appliquer_css, vers_css
 from app.historique import Historique, etat, remettre
 from app.lecture import charger
 from app.modeles import MODELES, appliquer_modele, nom_modele
@@ -252,6 +254,15 @@ class Fenetre(QMainWindow):
         centre = QWidget()
         centre.setLayout(plan)
         self.setCentralWidget(centre)
+
+        # Mode CSS : panneau à droite du texte (Affichage → Mode CSS)
+        self.panneau_css = PanneauCss(self)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.panneau_css)
+        self.panneau_css.hide()
+        self.panneau_css.bouton_appliquer.clicked.connect(self.appliquer_css)
+        self.panneau_css.bouton_relire.clicked.connect(self.relire_css)
+        self.panneau_css.visibilityChanged.connect(self.panneau_css_visible)
+
         self.activer_barres(False)
         self.maj_historique()
 
@@ -264,8 +275,11 @@ class Fenetre(QMainWindow):
             self.action_odt,
             self.action_enregistrer,
             self.action_cascade,
+            self.action_css,
         ):
             action.setEnabled(actif)
+        if not actif:
+            self.panneau_css.hide()
         self.menu_modele.setEnabled(actif)
 
     # ---------- Menus et barre d'icônes ----------
@@ -326,6 +340,10 @@ class Fenetre(QMainWindow):
         self.action_apercu = self.nouvelle_action(
             "Aperçu", self.apercu, "Voir les vraies pages", icone=icone.SP_FileDialogContentsView
         )
+        self.action_css = self.nouvelle_action(
+            "Mode CSS", self.basculer_css, "Voir et régler la mise en forme en CSS (panneau à droite)"
+        )
+        self.action_css.setCheckable(True)
         self.action_pdf.setIconText("PDF")  # nom court dans la barre d'icônes
         self.action_odt.setIconText("ODT")
         self.action_a_propos = self.nouvelle_action("À propos…", self.a_propos, "À quoi sert l'application")
@@ -364,6 +382,7 @@ class Fenetre(QMainWindow):
 
         affichage = barre.addMenu("&Affichage")
         affichage.addAction(self.action_apercu)
+        affichage.addAction(self.action_css)
 
         aide = barre.addMenu("Ai&de")
         aide.addAction(self.action_a_propos)
@@ -687,6 +706,7 @@ class Fenetre(QMainWindow):
         self.zone.moveCursor(QTextCursor.MoveOperation.Start)
         self.montrer_forme()
         self.vider_historique()
+        self.relire_css()
 
     # ---------- Fichier de projet .msb ----------
 
@@ -758,6 +778,7 @@ class Fenetre(QMainWindow):
         self.zone.viewport().update()
         self.montrer_forme()
         self.vider_historique()
+        self.relire_css()
 
     def choisir_sortie(self):
         dossier = QFileDialog.getExistingDirectory(self, "Choisir le dossier de sortie")
@@ -840,6 +861,67 @@ class Fenetre(QMainWindow):
         self.zone.clear()
         self.vider_historique()
 
+    # ---------- Mode CSS ----------
+
+    def basculer_css(self, actif):
+        if actif and self.texte_charge:
+            self.panneau_css.show()
+            self.relire_css()
+        else:
+            self.panneau_css.hide()
+
+    def panneau_css_visible(self, visible):
+        """Le panneau fermé par sa croix décoche « Mode CSS »."""
+        self.action_css.setChecked(visible)
+
+    def relire_css(self):
+        """Remet dans le panneau le CSS des réglages actuels."""
+        if not self.texte_charge:
+            return
+        self.panneau_css.montrer_css(vers_css(self.zone.document(), self.mise_en_page, self.police_defaut))
+        self.panneau_css.dire("CSS des réglages actuels.")
+
+    def maj_css(self):
+        """Après un changement (menus, barres, Annuler…) : le CSS suit, sauf s'il a été modifié sans être appliqué."""
+        if not self.texte_charge or not self.panneau_css.isVisible():
+            return
+        if self.panneau_css.modifie():
+            self.panneau_css.dire(
+                "Les réglages ont changé. Votre CSS n'est pas appliqué : « Appliquer » ou « Relire ».", erreur=True
+            )
+            return
+        self.relire_css()
+
+    def appliquer_css(self):
+        """Bouton « Appliquer » : un seul pas d'Annuler. Rien ne change si le CSS est faux."""
+        if not self.texte_charge:
+            return
+        avant = self.etat_actuel()
+        try:
+            page, sans_bloc = appliquer_css(
+                self.zone.document(), self.mise_en_page, self.police_defaut, self.panneau_css.editeur.toPlainText()
+            )
+        except ErreurCss as e:
+            self.panneau_css.dire(f"Rien n'est appliqué. {e}", erreur=True)
+            m = re.match(r"Ligne (\d+)", str(e))
+            if m:
+                bloc = self.panneau_css.editeur.document().findBlockByNumber(int(m.group(1)) - 1)
+                curseur = self.panneau_css.editeur.textCursor()
+                curseur.setPosition(bloc.position())
+                self.panneau_css.editeur.setTextCursor(curseur)
+            return
+        self.mise_en_page = page
+        self.info_page.setText(page.resume())
+        self.panneau_css.editeur.document().setModified(False)
+        self.retenir(avant)
+        self.relire_css()
+        message = "CSS appliqué."
+        if sans_bloc:
+            message += " Sans effet (aucun paragraphe) : " + ", ".join(sans_bloc) + "."
+        self.panneau_css.dire(message)
+        self.zone.viewport().update()
+        self.montrer_forme()
+
     # ---------- Annuler / Rétablir (mise en forme seulement) ----------
 
     def etat_actuel(self):
@@ -849,6 +931,7 @@ class Fenetre(QMainWindow):
         """Garde l'état d'avant un choix de mise en forme (rien si rien n'a changé)."""
         self.historique.noter(avant, self.etat_actuel())
         self.maj_historique()
+        self.maj_css()
 
     def vider_historique(self):
         self.historique.vider()
@@ -878,6 +961,7 @@ class Fenetre(QMainWindow):
         self.zone.viewport().update()
         self.montrer_forme()
         self.maj_historique()
+        self.maj_css()
 
 
 A_PROPOS = (
