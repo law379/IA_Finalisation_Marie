@@ -6,13 +6,14 @@
 - [x] 1. Fichier `.msb` : boutons « Enregistrer » / « Ouvrir » (`app/projet.py`). Fusionné.
 - [x] 2. Annuler / Rétablir (`app/historique.py`). Testé chez l'utilisateur.
 - [x] 3. Multisélection avec Ctrl (`app/multiselection.py`). Testé chez l'utilisateur.
-- [ ] Ensuite : 4. Styles en cascade, dans un nouveau fil.
+- [x] 4. Styles en cascade (`app/cascade.py`, bouton « Cascade »). Testé chez l'utilisateur.
+- [ ] Ensuite : 5. Sortie PDF, dans un nouveau fil.
 
 ## Ordre conseillé
 1. Fichier `.msb` : on ne perd plus le travail. C'est la base du reste.
 2. Annuler / Rétablir : fait (`app/historique.py`).
 3. Multisélection avec Ctrl : fait (`app/multiselection.py`).
-4. Styles en cascade.
+4. Styles en cascade : fait (`app/cascade.py`).
 5. Sortie PDF (Qt sait déjà le faire).
 6. Sortie ODT, avec colonnes, césure, lignes seules.
 7. Mode CSS, avec les Mods (le plus gros).
@@ -25,11 +26,12 @@
 
 ## Idées à venir
 - [x] Multisélection avec Ctrl : choisir plusieurs morceaux (mot, phrase, bloc) et leur donner le même réglage d'un coup (ex. tous les titres).
-- [ ] Styles en cascade : tout le texte sous un Titre prend la police et la taille réglées par l'utilisateur.
+- [x] Styles en cascade : tout le texte sous un Titre prend la police et la taille réglées par l'utilisateur.
 - [ ] Mode CSS, à activer ou désactiver, pour régler la mise en forme. Rattaché aux Mods.
 
 ## À faire
 - [ ] Plus tard : réglages des rôles personnalisables par l'utilisateur (police, taille, retrait, espaces avant/après, alignement…), selon ses goûts.
+  - Noté au test de la cascade : le Titre garde la police par défaut, la cascade ne touche que le texte dessous. Pouvoir régler aussi la police du Titre.
 - [ ] Menu « Aide » / « À propos » : à quoi sert l'app, le texte n'est pas modifiable.
 - [ ] Demander ce que doit contenir la sortie (rien n'est écrit pour l'instant).
 
@@ -121,6 +123,7 @@
 - [ ] Liste ouverte : ajouter en cours de route les éléments utiles.
 
 ## Fait
+- [x] Styles en cascade : bouton « Cascade » (police + taille). Paragraphes sous un Titre, jusqu'au Titre suivant ; Sous-titre ne coupe pas. Nouveau Titre : prend la cascade du Titre au-dessus (sinon du dessous). Ctrl : seulement les Titres choisis. Un réglage à la main reste. Un seul pas d'Annuler, gardé dans le .msb.
 - [x] Multisélection : Ctrl + glisser ajoute un morceau, Ctrl + clic l'enlève, clic simple ou Échap vide. Chaque outil s'applique à tous les morceaux, en un seul pas d'Annuler.
 - [x] Annuler / Rétablir la mise en forme (Ctrl+Z / Ctrl+Y ou Ctrl+Maj+Z, boutons ↶ ↷). 100 pas. Remis à zéro : nouveau texte, ouverture d'un .msb, « Annuler le travail ». Jamais le texte.
 - [x] Champs numériques : saisie libre (virgule ou point), flèches du clavier ; interligne libre + valeurs rapides.

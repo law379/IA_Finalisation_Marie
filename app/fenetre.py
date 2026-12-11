@@ -11,6 +11,7 @@ Barre Police : s'applique à la sélection, ou au paragraphe entier sans sélect
 Multisélection (Ctrl + glisser) : chaque outil s'applique à tous les morceaux d'un coup, en un seul pas.
 Barre Paragraphe : s'applique aux paragraphes entiers touchés par la sélection.
 Rôle (titre, citation…) : réglage de départ pour les paragraphes entiers.
+Bouton Cascade : le texte sous un Titre prend la police et la taille choisies.
 Affichage : le texte dans l'ordre de lecture, ou la liste des erreurs.
 """
 
@@ -55,6 +56,7 @@ from app.forme import (
     INTERLIGNE_MIN,
     INTERLIGNES,
     RETRAIT_MAX,
+    TAILLE_DEFAUT,
     TAILLE_MAX,
     TAILLE_MIN,
     mettre_blocs_en_liste,
@@ -64,6 +66,9 @@ from app.forme import (
     format_partiel,
     lire_forme,
     lire_paragraphe,
+)
+from app.cascade import (
+    ROLE_TITRE, DialogueCascade, ErreurCascade, cascader, enlever, heriter, lire_cascade, regler, titres,
 )
 from app.champs import ChampDecimal, ChampEntier
 from app.historique import Historique, etat, remettre
@@ -214,6 +219,9 @@ class Fenetre(QMainWindow):
         for cle in MODELES:
             self.choix_modele.addItem(nom_modele(cle), cle)
         self.choix_modele.activated.connect(lambda i: self.appliquer_modele(self.choix_modele.itemData(i)))
+        self.bouton_cascade = QPushButton("Cascade")
+        self.bouton_cascade.setToolTip("Police et taille du texte sous les Titres (styles en cascade)")
+        self.bouton_cascade.clicked.connect(self.regler_cascade)
 
         self.info_entree = QLabel("Entrée : aucun fichier choisi.")
         self.info_sortie = QLabel("Sortie : aucun dossier choisi.")
@@ -246,6 +254,7 @@ class Fenetre(QMainWindow):
         boutons.addWidget(self.bouton_page)
         boutons.addWidget(self.bouton_apercu)
         boutons.addWidget(self.choix_modele)
+        boutons.addWidget(self.bouton_cascade)
         boutons.addStretch()
 
         plan = QVBoxLayout()
@@ -269,6 +278,7 @@ class Fenetre(QMainWindow):
         self.bouton_apercu.setEnabled(actif)
         self.bouton_enregistrer.setEnabled(actif)
         self.choix_modele.setEnabled(actif)
+        self.bouton_cascade.setEnabled(actif)
         if not actif:
             self.choix_modele.setCurrentIndex(0)
 
@@ -401,6 +411,7 @@ class Fenetre(QMainWindow):
         avant = self.etat_actuel()
         for bloc in blocs_des_curseurs(self.cibles()):
             c = QTextCursor(bloc)
+            cascade = lire_cascade(bloc)  # un Titre qui reste Titre garde sa cascade
             garde = lire_paragraphe(bloc.blockFormat()).nouvelle_page  # le rôle garde le saut de page
             liste = bloc.textList()  # ... et la liste
             fmt = format_bloc_role(cle)
@@ -410,6 +421,54 @@ class Fenetre(QMainWindow):
             c.setBlockFormat(fmt)
             c.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
             c.setCharFormat(format_texte_role(cle, self.police_defaut))
+            if cle == ROLE_TITRE:
+                if cascade is not None:
+                    regler([bloc], *cascade)
+                else:
+                    heriter(bloc)
+        cascader(self.zone.document(), self.police_defaut)
+        self.retenir(avant)
+        self.montrer_forme()
+
+    # ---------- Styles en cascade ----------
+
+    def titres_vises(self):
+        """Titres touchés par les morceaux choisis avec Ctrl, sinon tous les Titres.
+        Renvoie (titres, texte qui dit la portée)."""
+        if self.zone.morceaux:
+            blocs = blocs_des_curseurs(self.cibles())
+            choisis = [b for b in blocs if lire_role(b.blockFormat()) == ROLE_TITRE]
+            if not choisis:
+                raise ErreurCascade("Aucun Titre parmi les morceaux choisis avec Ctrl.")
+            return choisis, f"les Titres choisis avec Ctrl ({len(choisis)})"
+        tous = titres(self.zone.document())
+        if not tous:
+            raise ErreurCascade("Aucun Titre dans le texte : donnez d'abord le rôle Titre à un paragraphe.")
+        return tous, f"tous les Titres ({len(tous)})"
+
+    def regler_cascade(self):
+        if not self.texte_charge:
+            return
+        try:
+            vises, portee = self.titres_vises()
+        except ErreurCascade as e:
+            QMessageBox.warning(self, "Cascade impossible", str(e))
+            return
+        depart = next((lire_cascade(b) for b in vises if lire_cascade(b) is not None), None)
+        police, taille = depart or (self.police_defaut, TAILLE_DEFAUT)
+        dialogue = DialogueCascade(self, police, taille, portee)
+        if not dialogue.exec():
+            return
+        avant = self.etat_actuel()
+        try:
+            if dialogue.choix == "enlever":
+                enlever(vises)
+            else:
+                regler(vises, *dialogue.valeur())
+        except ErreurCascade as e:
+            QMessageBox.warning(self, "Cascade impossible", str(e))
+            return
+        cascader(self.zone.document(), self.police_defaut)
         self.retenir(avant)
         self.montrer_forme()
 
