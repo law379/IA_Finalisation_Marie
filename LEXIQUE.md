@@ -28,26 +28,31 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | ORDRE | Positions 1..N, doublons | `app/lecture.py` | `verifier_ordre` |
 | ECART | Bloc manquant / en trop | `app/lecture.py` | `comparer` |
 | ENTREE | Tout lire et contrôler | `app/lecture.py` | `charger` → (paragraphes, erreurs) |
-| FENETRE | Fenêtre, boutons Entrée / Sortie | `app/fenetre.py` | Lancer : `py -m app.fenetre` |
+| FENETRE | Fenêtre, Entrée / Dossier de sortie (menu Fichier) | `app/fenetre.py` | Lancer : `py -m app.fenetre` ; `choisir_entree`, `choisir_sortie` |
+| FENETRE | Menus Fichier, Édition, Format, Affichage, Aide | `app/fenetre.py` | `creer_actions` (`nouvelle_action`), `creer_menus` ; raccourcis Ctrl+O, Ctrl+S, Ctrl+Q ; Ctrl+C / Ctrl+A laissés à la zone de texte |
+| FENETRE | Barre d'icônes (sous les menus) | `app/fenetre.py` | `creer_barre_icones` : Entrée, Ouvrir, Enregistrer, Annuler, Rétablir, Aperçu, PDF, ODT |
+| FENETRE | Ligne d'infos Entrée / Sortie / Page | `app/fenetre.py` | `LigneInfos` (une ligne, retour à la ligne sur petit écran), `MorceauInfo` ; `info_entree`, `info_sortie`, `info_page` |
+| FENETRE | Aide → À propos | `app/fenetre.py` | `a_propos`, texte `A_PROPOS` (auteur law379, licence) |
+| FENETRE | Tests des menus | `tests/test_menus.py` | menus, barre d'icônes, raccourcis, Ctrl+A / Ctrl+C |
 | SORTIE | Choix du dossier seulement | `app/fenetre.py` | `choisir_sortie`, rien n'est écrit |
 | SORTIE | Formats décidés (PDF, ODT, `.msb`) | `TODO.md` | Section « Sortie » |
 | SORTIE | Écriture du PDF | `app/pdf.py` | `exporter_pdf` (même dessin que l'aperçu : `imprimante` + `imprimer`), `nom_pdf`, `ErreurPdf`, `EXTENSION_PDF` |
-| SORTIE | Bouton « PDF » | `app/fenetre.py` | `sortie_pdf` ; actif seulement avec un texte |
+| SORTIE | Fichier → « Écrire en PDF » | `app/fenetre.py` | `sortie_pdf`, `action_pdf` ; actif seulement avec un texte |
 | SORTIE | Tests PDF | `tests/test_pdf.py` | Sans écran, exemple inventé ; texte relu par `texte_du_pdf` (lecteur simple, sans outil extérieur, marche aussi sous Windows) ; `charger_une_police` : police de Windows en mode sans écran |
 | SORTIE | Écriture de l'ODT (LibreOffice) | `app/odt.py` | `exporter_odt`, `nom_odt`, `ErreurOdt`, `EXTENSION_ODT`, `verifier` ; XML écrit à la main (pas l'outil ODF de Qt, qui abîme les retours internes) ; `texte_odf` garde chaque espace, tabulation, retour interne |
 | SORTIE | Styles ODT (page, en-tête, pied, colonnes, césure, lignes seules) | `app/odt.py` | `_styles`, `_mise_en_page_xml`, `_bandeaux` ; pages maîtresses `Standard` et `Premiere` (rien sur la 1re page) |
 | SORTIE | Corps ODT (paragraphes, titres, listes, table des matières) | `app/odt.py` | `_corps`, `_contenu`, `_styles_listes`, `_sommaire` (numéros = renvois `bookmark-ref`, recalculés par LibreOffice) |
 | SORTIE | Réglages LibreOffice dans l'ODT | `app/odt.py` | `REGLAGES_LIBREOFFICE` (settings.xml) : ligne de poème non étirée si justifié, tabulations depuis la marge ; `xmlns:ooo` obligatoire sinon ignoré |
-| SORTIE | Bouton « ODT » | `app/fenetre.py` | `sortie_odt` ; actif seulement avec un texte |
+| SORTIE | Fichier → « Écrire en ODT » | `app/fenetre.py` | `sortie_odt`, `action_odt` ; actif seulement avec un texte |
 | SORTIE | Tests ODT | `tests/test_odt.py` | Sans écran, exemple inventé ; texte relu dans le XML (`_texte`) et comparé caractère par caractère |
 | FORME | Colonnes, césure, lignes seules (ODT seulement) | `app/page.py` | Champs `colonnes`, `cesure`, `eviter_lignes_seules` de `MiseEnPage` ; groupe « Sortie ODT seulement » de `DialogueMiseEnPage` ; `COLONNES_MAX` |
 | SORTIE | Anciens `.msb` sans réglages ODT | `app/projet.py` | `AJOUTS_ODT` : valeurs de départ si absents ; `dict_en_page` refuse colonnes hors 1..3 |
 | FORME | Marges trop grandes refusées | `app/page.py` | `imprimante` : zone imprimable vide → erreur (aperçu et PDF) |
 | SORTIE | Fichier de projet `.msb` | `app/projet.py` | `enregistrer`, `ouvrir`, `decrire_document`, `restaurer_document`, `ErreurProjet` ; archive : `texte.txt` + `order.json` (octet par octet) + `reglages.json` |
-| FENETRE | Boutons « Enregistrer » / « Ouvrir » (.msb) | `app/fenetre.py` | `enregistrer_projet`, `ouvrir_projet`, `charger_projet` (essai sur une copie, rien ne change si erreur) ; `remplir` met le texte ; `chemin_projet` = nom proposé (le .msb en cours, sinon nom du fichier de Marie en .msb) |
+| FENETRE | Fichier → « Enregistrer » / « Ouvrir » (.msb) | `app/fenetre.py` | `enregistrer_projet`, `ouvrir_projet`, `charger_projet` (essai sur une copie, rien ne change si erreur) ; `remplir` met le texte ; `chemin_projet` = nom proposé (le .msb en cours, sinon nom du fichier de Marie en .msb) |
 | SORTIE | Tests `.msb` | `tests/test_projet.py` | Aller-retour identique, fichiers abîmés refusés |
 | SUIVI | Idées à venir et ordre des chantiers | `TODO.md` | Sections « Idées à venir » et « Ordre conseillé » |
-| FENETRE | Bouton « Annuler le travail » | `app/fenetre.py` | `annuler_travail`, remet tout à zéro, rien n'est sauvegardé |
+| FENETRE | Fichier → « Annuler le travail » | `app/fenetre.py` | `annuler_travail`, remet tout à zéro, rien n'est sauvegardé |
 | FENETRE | Dossier du code | `app/` | Code de l'application |
 | FORME | Groupe Police (données) | `app/forme.py` | `FormePolice`, `format_partiel`, `format_qt`, `lire_forme` |
 | FORME | Groupe Paragraphe (données) | `app/forme.py` | `FormeParagraphe`, `format_paragraphe_partiel`, `format_paragraphe`, `lire_paragraphe` |
@@ -61,18 +66,18 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Découpe des pages à l'aperçu | `app/page.py` | `imprimer` : zone de chaque page réduite de 1 px (évite le texte caché en double) |
 | FORME | Tests Table des matières | `tests/test_sommaire.py` | Sans écran, exemple inventé |
 | FORME | Modèles (roman, CV, lettre, poème, journal) | `app/modeles.py` | `MODELES`, `appliquer_modele` (page + paragraphes de rôle Paragraphe + nouvelle page des Titres/Dates) |
-| FORME | Liste « Modèle » | `app/fenetre.py` | `choix_modele`, `appliquer_modele` |
+| FORME | Format → « Modèle » | `app/fenetre.py` | `menu_modele`, `actions_modele`, `appliquer_modele` |
 | FORME | Tests Modèles | `tests/test_modeles.py` | Sans écran, exemple inventé |
 | FORME | Page 1 vide (couverture) | `app/fenetre.py` | « Nouvelle page » sur le 1er paragraphe : voulu, gardé à l'aperçu |
 | FORME | En-tête, pied de page, numéros | `app/page.py` | Champs de `MiseEnPage`, `elements_de_page`, `texte_numero` ; réglés dans `DialogueMiseEnPage` |
 | FORME | Saut de page (« Nouvelle page ») | `app/forme.py` / `app/fenetre.py` | champ `nouvelle_page` ; marque pointillée dans `ZoneTexte` |
 | FORME | Annuler / Rétablir (historique) | `app/historique.py` | `Historique` (100 pas), `etat`, `remettre` ; mise en forme + mise en page, jamais le texte |
-| FORME | Boutons ↶ Annuler / ↷ Rétablir | `app/fenetre.py` | `annuler`, `retablir`, `retenir`, `vider_historique` ; Ctrl+Z, Ctrl+Y, Ctrl+Maj+Z |
+| FORME | Édition → ↶ Annuler / ↷ Rétablir | `app/fenetre.py` | `annuler`, `retablir`, `retenir`, `vider_historique` ; Ctrl+Z, Ctrl+Y, Ctrl+Maj+Z |
 | FORME | Multisélection avec Ctrl (morceaux) | `app/multiselection.py` | `Morceaux` (`ajouter`, `retirer_a`, `vider`, `curseurs`), `blocs_des_curseurs`, `surlignages` (affichage seulement) |
 | FORME | Souris / clavier de la multisélection | `app/fenetre.py` | `ZoneTexte` : `mousePressEvent`, `mouseReleaseEvent`, `keyPressEvent` (Échap), `garder_selection`, `vider_morceaux` |
 | FORME | Où appliquer un outil | `app/fenetre.py` | `cibles` : morceaux choisis (+ sélection en cours), sinon sélection ou curseur ; un seul pas d'historique |
 | FORME | Styles en cascade (police + taille sous un Titre) | `app/cascade.py` | `regler`, `enlever`, `heriter`, `cascader`, `lire_cascade`, `titres`, `DialogueCascade`, `ErreurCascade` ; gardé dans les paragraphes (propriétés Qt) donc dans le .msb et l'historique |
-| FORME | Bouton « Cascade » | `app/fenetre.py` | `regler_cascade`, `titres_vises` (Ctrl : Titres choisis, sinon tous) ; `appliquer_role` relance `cascader` |
+| FORME | Format → « Cascade » | `app/fenetre.py` | `regler_cascade`, `titres_vises` (Ctrl : Titres choisis, sinon tous) ; `appliquer_role` relance `cascader` |
 | FORME | Tests cascade | `tests/test_cascade.py` | Sans écran, exemple inventé |
 | FORME | Liste sur des paragraphes séparés | `app/forme.py` | `mettre_blocs_en_liste` |
 | FORME | Tests multisélection | `tests/test_multiselection.py` | Sans écran, exemple inventé |

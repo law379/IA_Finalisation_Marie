@@ -58,8 +58,7 @@ class TestModeles(unittest.TestCase):
         return lire_paragraphe(self.doc.findBlockByNumber(n).blockFormat())
 
     def choisir(self, cle):
-        self.f.choix_modele.setCurrentIndex(self.f.choix_modele.findData(cle))
-        self.f.appliquer_modele(cle)
+        self.f.actions_modele[cle].trigger()
 
     def test_texte_jamais_modifie(self):
         avant = self.doc.toPlainText()
@@ -131,10 +130,9 @@ class TestModeles(unittest.TestCase):
         with self.assertRaises(ValueError):
             appliquer_modele(self.doc, MiseEnPage(), "inconnu")
 
-    def test_liste_modele_desactivee_sans_texte(self):
+    def test_menu_modele_desactive_sans_texte(self):
         self.f.annuler_travail()
-        self.assertFalse(self.f.choix_modele.isEnabled())
-        self.assertEqual(self.f.choix_modele.currentIndex(), 0)
+        self.assertFalse(self.f.menu_modele.isEnabled())
 
 
 if __name__ == "__main__":
