@@ -33,7 +33,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | SORTIE | Formats décidés (PDF, ODT, `.msb`) | `TODO.md` | Section « Sortie » ; ODT pas encore codé |
 | SORTIE | Écriture du PDF | `app/pdf.py` | `exporter_pdf` (même dessin que l'aperçu : `imprimante` + `imprimer`), `nom_pdf`, `ErreurPdf`, `EXTENSION_PDF` |
 | SORTIE | Bouton « PDF » | `app/fenetre.py` | `sortie_pdf` ; actif seulement avec un texte |
-| SORTIE | Tests PDF | `tests/test_pdf.py` | Sans écran, exemple inventé ; texte relu par `texte_du_pdf` (lecteur simple, sans outil extérieur, marche aussi sous Windows) |
+| SORTIE | Tests PDF | `tests/test_pdf.py` | Sans écran, exemple inventé ; texte relu par `texte_du_pdf` (lecteur simple, sans outil extérieur, marche aussi sous Windows) ; `charger_une_police` : police de Windows en mode sans écran |
 | FORME | Marges trop grandes refusées | `app/page.py` | `imprimante` : zone imprimable vide → erreur (aperçu et PDF) |
 | SORTIE | Fichier de projet `.msb` | `app/projet.py` | `enregistrer`, `ouvrir`, `decrire_document`, `restaurer_document`, `ErreurProjet` ; archive : `texte.txt` + `order.json` (octet par octet) + `reglages.json` |
 | FENETRE | Boutons « Enregistrer » / « Ouvrir » (.msb) | `app/fenetre.py` | `enregistrer_projet`, `ouvrir_projet`, `charger_projet` (essai sur une copie, rien ne change si erreur) ; `remplir` met le texte ; `chemin_projet` = nom proposé (le .msb en cours, sinon nom du fichier de Marie en .msb) |
