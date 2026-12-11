@@ -10,7 +10,7 @@ import zlib
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from PySide6.QtGui import QTextCursor
+from PySide6.QtGui import QFont, QFontDatabase, QTextCursor
 from PySide6.QtWidgets import QApplication
 
 from app.fenetre import Fenetre
@@ -26,6 +26,24 @@ ORDRE = (
 )
 
 appli = QApplication.instance() or QApplication(sys.argv)
+
+
+def charger_une_police(windows=sys.platform == "win32"):
+    """Sous Windows en mode sans écran (offscreen), Qt ne trouve aucune police :
+    le PDF des tests n'aurait alors aucun texte. On charge une police de Windows pour les tests.
+    L'application réelle n'est pas concernée (elle voit les polices du système)."""
+    if not windows:
+        return  # Linux, macOS : les polices du système sont vues
+    dossier = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
+    for nom in ("arial.ttf", "segoeui.ttf", "calibri.ttf", "times.ttf"):
+        numero = QFontDatabase.addApplicationFont(os.path.join(dossier, nom))
+        if numero != -1:
+            QApplication.setFont(QFont(QFontDatabase.applicationFontFamilies(numero)[0]))
+            return
+    raise RuntimeError(f"Aucune police trouvée pour les tests PDF (dossier cherché : {dossier}).")
+
+
+charger_une_police()
 
 
 def pages_du_pdf(chemin):
