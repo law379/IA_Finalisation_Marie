@@ -7,7 +7,7 @@
 - [x] 2. Annuler / Rétablir (`app/historique.py`). Testé chez l'utilisateur.
 - [x] 3. Multisélection avec Ctrl (`app/multiselection.py`). Testé chez l'utilisateur.
 - [x] 4. Styles en cascade (`app/cascade.py`, bouton « Cascade »). Testé chez l'utilisateur.
-- [x] 5. Sortie PDF (`app/pdf.py`, bouton « PDF »). À tester chez l'utilisateur.
+- [x] 5. Sortie PDF (`app/pdf.py`, bouton « PDF »). Testé chez l'utilisateur.
 - [ ] Ensuite : 6. Sortie ODT, dans un nouveau fil.
 
 ## Ordre conseillé
