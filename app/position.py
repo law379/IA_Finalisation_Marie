@@ -1,8 +1,8 @@
-"""FORME : lignes vides et position sur la page.
+"""FORME : lignes vides et position verticale.
 
 - Lignes vides avant / après un paragraphe : de l'espace réservé, en lignes de ce paragraphe.
   Aucun caractère n'est ajouté : le texte de Marie ne change jamais.
-- Position sur la page (haut, centre, bas) : le paragraphe, ou plusieurs paragraphes qui se
+- Position verticale (haut, centre, bas) : le paragraphe, ou plusieurs paragraphes qui se
   suivent avec la même position, vont seuls sur une page et y sont placés en haut, au centre
   ou en bas. Gauche / centre / droite : c'est l'alignement (barre Paragraphe).
 - Retrait gauche et droite (cm) : décale tout le paragraphe (marges du paragraphe Qt).

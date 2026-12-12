@@ -90,9 +90,9 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Nouvelle page des Titres / Dates d'un modèle | `app/modeles.py` | `appliquer_sauts` (utilisé aussi par les profils) |
 | FORME | Tests profils | `tests/test_profils.py` | Sans écran, exemple inventé, fichier de profils provisoire |
 | FORME | Tests cascade | `tests/test_cascade.py` | Sans écran, exemple inventé |
-| FORME | Lignes vides et position sur la page | `app/position.py` | `preparer` (copie : lignes -> espaces, groupes seuls sur leur page, haut / centre / bas ; `espaceur` : Qt ignore l'espace avant du 1er paragraphe), `groupes`, `hauteur_ligne`, `marques`, `format_retrait_cote`, `lire_retraits` |
+| FORME | Lignes vides et position verticale | `app/position.py` | `preparer` (copie : lignes -> espaces, groupes seuls sur leur page, haut / centre / bas ; `espaceur` : Qt ignore l'espace avant du 1er paragraphe), `groupes`, `hauteur_ligne`, `marques`, `format_retrait_cote`, `lire_retraits` |
 | FORME | Champs lignes vides / position | `app/forme.py` | `lignes_avant`, `lignes_apres`, `position` de `FormeParagraphe` (ajoutés en fin de `CHAMPS_PARAGRAPHE`) ; `POSITIONS`, `LIGNES_MAX`, `RETRAIT_COTE_MAX` ; `garder_placement` (rôle / profil gardent saut, lignes, position) |
-| FORME | Barre « Placement » et Format → « Position sur la page » | `app/fenetre.py` | `creer_barre_placement` (`choix_retrait_gauche`, `choix_retrait_droite`, `choix_lignes_avant`, `choix_lignes_apres`, `choix_position`), `changer_retrait_cote`, `menu_position`, `actions_position` ; marques grises dans `ZoneTexte.paintEvent` |
+| FORME | Barre « Placement » et Format → « Position verticale » | `app/fenetre.py` | `creer_barre_placement` (`choix_retrait_gauche`, `choix_retrait_droite`, `choix_lignes_avant`, `choix_lignes_apres`, `choix_position`), `changer_retrait_cote`, `menu_position`, `actions_position` ; marques grises dans `ZoneTexte.paintEvent` |
 | FORME | Lignes vides / position dans l'aperçu, le PDF, l'ODT | `app/page.py` / `app/odt.py` | `imprimer` et `_contenu` appellent `preparer` |
 | FORME | Tests lignes vides et position | `tests/test_position.py` | Sans écran, exemple inventé |
 | FORME | Liste sur des paragraphes séparés | `app/forme.py` | `mettre_blocs_en_liste` |

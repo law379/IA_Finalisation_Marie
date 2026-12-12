@@ -214,7 +214,7 @@ def imprimer(document, imp, mp):
     page_doc = taille_page_doc(mp, dpi)
     copie.setPageSize(page_doc)
     ajouter_sommaire(copie, mp.sommaire, mp.sommaire_titres_seuls, copie.defaultFont().family())
-    preparer(copie, page_doc.height())  # lignes vides, position sur la page
+    preparer(copie, page_doc.height())  # lignes vides, position verticale
     total = copie.pageCount()
 
     sx = imp.logicalDpiX() / dpi

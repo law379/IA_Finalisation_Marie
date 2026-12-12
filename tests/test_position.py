@@ -1,4 +1,4 @@
-"""Tests des lignes vides et de la position sur la page (exemple inventé, sans écran)."""
+"""Tests des lignes vides et de la position verticale (exemple inventé, sans écran)."""
 
 import json
 import os

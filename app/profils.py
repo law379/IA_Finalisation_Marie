@@ -378,7 +378,7 @@ def appliquer_profil(document, profil, police_app):
         role = lire_role(ancien)
         if role not in ROLES:
             raise ErreurProfil(f"Rôle inconnu dans le texte : {role}")
-        # garde le saut de page, les lignes vides et la position sur la page
+        # garde le saut de page, les lignes vides et la position verticale
         fmt = garder_placement(ancien, format_bloc_role(role, profil.roles))
         cascade = lire_cascade(bloc)
         liste = bloc.textList()

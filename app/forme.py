@@ -74,7 +74,7 @@ def lire_forme(fmt, police_defaut):
 # ---------- Groupe 2 — Paragraphe ----------
 # Alignement, interligne, espace avant et après (pt), retrait de 1re ligne (cm),
 # nouvelle page (saut de page avant le paragraphe, groupe 4),
-# lignes vides avant / après et position sur la page (voir `app/position.py`).
+# lignes vides avant / après et position verticale (voir `app/position.py`).
 # S'applique aux paragraphes entiers touchés par la sélection.
 
 ALIGNEMENTS = {
@@ -156,7 +156,7 @@ def format_paragraphe_partiel(champ, valeur):
         # Gardé seulement : l'espace est calculé à la sortie (`app/position.py`).
     elif champ == "position":
         if valeur not in POSITIONS:
-            raise ValueError(f"Position sur la page inconnue : {valeur}")
+            raise ValueError(f"Position verticale inconnue : {valeur}")
     else:
         raise ValueError(f"Réglage de paragraphe inconnu : {champ}")
     f.setProperty(_PROPRIETES[champ], valeur)

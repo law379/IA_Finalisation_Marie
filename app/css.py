@@ -43,7 +43,7 @@ MARGE_ROLE_MAX = RETRAIT_COTE_MAX  # cm, retraits gauche et droite d'un paragrap
 
 ALIGNEMENTS_CSS = {"gauche": "left", "centre": "center", "droite": "right", "justifie": "justify"}
 POSITIONS_CSS = {"aucune": "none", "haut": "top", "centre": "center", "bas": "bottom"}
-assert set(POSITIONS_CSS) == set(POSITIONS), "Chaque position sur la page doit avoir son nom CSS."
+assert set(POSITIONS_CSS) == set(POSITIONS), "Chaque position verticale doit avoir son nom CSS."
 FORMATS_CSS = {"A4": "A4", "A5": "A5", "Lettre US": "letter", "Livre (13 × 20 cm)": "13cm 20cm"}
 assert set(FORMATS_CSS) == set(FORMATS), "Chaque format de page doit avoir son nom CSS."
 

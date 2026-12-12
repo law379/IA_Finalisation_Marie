@@ -399,7 +399,7 @@ def _styles_listes(document):
 
 
 def _contenu(document, mp):
-    # Lignes vides et position sur la page : calculées comme à l'aperçu, sur une copie.
+    # Lignes vides et position verticale : calculées comme à l'aperçu, sur une copie.
     document = _pages_qt(document, mp)
     preparer(document, document.pageSize().height(), espaceur=False)
     styles = _Styles()

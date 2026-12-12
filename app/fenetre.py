@@ -177,7 +177,7 @@ class ZoneTexte(QTextEdit):
             if bloc.blockFormat().pageBreakPolicy() & QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore:
                 peintre.drawLine(0, y, largeur, y)
                 peintre.drawText(largeur - 90, y + 10, "Nouvelle page")
-            # Lignes vides, position sur la page : marque seulement (l'espace se voit à l'aperçu).
+            # Lignes vides, position verticale : marque seulement (l'espace se voit à l'aperçu).
             vues = marques(bloc.blockFormat())
             if vues:
                 texte = " · ".join(vues)
@@ -430,7 +430,7 @@ class Fenetre(QMainWindow):
             action.setToolTip("Règle d'un coup la page et les paragraphes (texte inchangé)")
             action.triggered.connect(lambda _=False, c=cle: self.appliquer_modele(c))
             self.actions_modele[cle] = action
-        self.menu_position = forme.addMenu("Position sur la page")
+        self.menu_position = forme.addMenu("Position verticale")
         self.menu_position.setToolTipsVisible(True)
         groupe_position = QActionGroup(self)
         self.actions_position = {}
@@ -507,7 +507,7 @@ class Fenetre(QMainWindow):
     # ---------- Barre Paragraphe ----------
 
     def creer_barre_placement(self):
-        """Barre « Placement » : retraits gauche / droite, lignes vides, position sur la page."""
+        """Barre « Placement » : retraits gauche / droite, lignes vides, position verticale."""
         barre = QToolBar("Placement")
         barre.addWidget(QLabel(" Retrait du paragraphe "))
         self.choix_retrait_gauche = ChampDecimal(0, RETRAIT_COTE_MAX, 0.1, 2, " cm", "Retrait gauche de tout le paragraphe")
@@ -532,7 +532,7 @@ class Fenetre(QMainWindow):
             barre.addWidget(boite)
 
         barre.addSeparator()
-        barre.addWidget(QLabel(" Position sur la page "))
+        barre.addWidget(QLabel(" Position verticale "))
         self.choix_position = QComboBox()
         self.choix_position.setToolTip("Seul sur sa page ; plusieurs paragraphes qui se suivent restent ensemble")
         for cle, nom in POSITIONS.items():
@@ -650,7 +650,7 @@ class Fenetre(QMainWindow):
             cascade = lire_cascade(bloc)  # un Titre qui reste Titre garde sa cascade
             ancien = bloc.blockFormat()
             liste = bloc.textList()  # le rôle garde la liste
-            # ... et le saut de page, les lignes vides, la position sur la page
+            # ... et le saut de page, les lignes vides, la position verticale
             fmt = garder_placement(ancien, format_bloc_role(cle, self.reglages_roles()))
             if liste is not None:
                 fmt.setObjectIndex(liste.objectIndex())
