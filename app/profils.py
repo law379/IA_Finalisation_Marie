@@ -54,12 +54,13 @@ from app.forme import (
     INTERLIGNE_MAX,
     INTERLIGNE_MIN,
     INTERLIGNES,
+    RETRAIT_COTE_MAX,
     RETRAIT_MAX,
     TAILLE_DEFAUT,
     TAILLE_MAX,
     TAILLE_MIN,
     FormeParagraphe,
-    format_paragraphe_partiel,
+    garder_placement,
     lire_forme,
     lire_paragraphe,
 )
@@ -71,7 +72,7 @@ from app.roles import PX_PAR_CM, ROLES, format_bloc_role, format_texte_role, lir
 VERSION_PROFILS = 1
 NOM_FICHIER = "profils.json"
 NOM_MAX = 60
-MARGE_ROLE_MAX = 5.0  # cm
+MARGE_ROLE_MAX = RETRAIT_COTE_MAX  # cm
 MODELE_AUCUN = "aucun"
 SORTIES = {"pdf": "PDF", "odt": "ODT (LibreOffice)"}
 CHAMPS_POLICE = ("police", "taille", "gras", "italique", "souligne", "barre")
@@ -377,8 +378,8 @@ def appliquer_profil(document, profil, police_app):
         role = lire_role(ancien)
         if role not in ROLES:
             raise ErreurProfil(f"Rôle inconnu dans le texte : {role}")
-        fmt = format_bloc_role(role, profil.roles)
-        fmt.merge(format_paragraphe_partiel("nouvelle_page", lire_paragraphe(ancien).nouvelle_page))
+        # garde le saut de page, les lignes vides et la position sur la page
+        fmt = garder_placement(ancien, format_bloc_role(role, profil.roles))
         cascade = lire_cascade(bloc)
         liste = bloc.textList()
         if liste is not None:

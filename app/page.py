@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.champs import ChampDecimal, ChampEntier
+from app.position import preparer
 from app.sommaire import PLACES_SOMMAIRE, ajouter_sommaire
 
 # nom affiché : (largeur, hauteur) en cm, en portrait
@@ -179,6 +180,7 @@ def imprimer(document, imp, mp):
     page_doc = QSizeF(zone.width() * dpi, zone.height() * dpi)
     copie.setPageSize(page_doc)
     ajouter_sommaire(copie, mp.sommaire, mp.sommaire_titres_seuls, copie.defaultFont().family())
+    preparer(copie, page_doc.height())  # lignes vides, position sur la page
     total = copie.pageCount()
 
     sx = imp.logicalDpiX() / dpi

@@ -73,7 +73,8 @@ def lire_forme(fmt, police_defaut):
 
 # ---------- Groupe 2 — Paragraphe ----------
 # Alignement, interligne, espace avant et après (pt), retrait de 1re ligne (cm),
-# nouvelle page (saut de page avant le paragraphe, groupe 4).
+# nouvelle page (saut de page avant le paragraphe, groupe 4),
+# lignes vides avant / après et position sur la page (voir `app/position.py`).
 # S'applique aux paragraphes entiers touchés par la sélection.
 
 ALIGNEMENTS = {
@@ -87,7 +88,28 @@ INTERLIGNE_MIN = 0.5
 INTERLIGNE_MAX = 5.0
 ESPACE_MAX = 72  # pt
 RETRAIT_MAX = 5.0  # cm
-CHAMPS_PARAGRAPHE = ("alignement", "interligne", "espace_avant", "espace_apres", "retrait", "nouvelle_page")
+RETRAIT_COTE_MAX = 10.0  # cm, retrait gauche ou droite de tout le paragraphe
+LIGNES_MAX = 50  # lignes vides avant ou après
+# clé : nom affiché ; « aucune » = le paragraphe suit le texte
+POSITIONS = {
+    "aucune": "Aucune (suit le texte)",
+    "haut": "En haut de la page",
+    "centre": "Au centre de la page",
+    "bas": "En bas de la page",
+}
+# Ajouts à la fin seulement : le rang donne le numéro de propriété gardé dans les .msb.
+CHAMPS_PARAGRAPHE = (
+    "alignement",
+    "interligne",
+    "espace_avant",
+    "espace_apres",
+    "retrait",
+    "nouvelle_page",
+    "lignes_avant",
+    "lignes_apres",
+    "position",
+)
+CHAMPS_PLACEMENT = ("nouvelle_page", "lignes_avant", "lignes_apres", "position")
 
 # Les valeurs choisies sont gardées telles quelles dans le paragraphe,
 # pour les relire sans arrondi.
@@ -106,6 +128,9 @@ class FormeParagraphe:
     espace_apres: int = 8  # pt
     retrait: float = 0.0  # cm
     nouvelle_page: bool = False  # saut de page avant le paragraphe
+    lignes_avant: int = 0  # lignes vides réservées avant (aucun caractère ajouté)
+    lignes_apres: int = 0
+    position: str = "aucune"  # voir POSITIONS
 
 
 def format_paragraphe_partiel(champ, valeur):
@@ -125,6 +150,13 @@ def format_paragraphe_partiel(champ, valeur):
         f.setPageBreakPolicy(
             QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore if valeur else QTextFormat.PageBreakFlag.PageBreak_Auto
         )
+    elif champ in ("lignes_avant", "lignes_apres"):
+        if not isinstance(valeur, int) or not 0 <= valeur <= LIGNES_MAX:
+            raise ValueError(f"Nombre de lignes vides impossible : {valeur} (de 0 à {LIGNES_MAX}).")
+        # Gardé seulement : l'espace est calculé à la sortie (`app/position.py`).
+    elif champ == "position":
+        if valeur not in POSITIONS:
+            raise ValueError(f"Position sur la page inconnue : {valeur}")
     else:
         raise ValueError(f"Réglage de paragraphe inconnu : {champ}")
     f.setProperty(_PROPRIETES[champ], valeur)
@@ -137,6 +169,15 @@ def format_paragraphe(forme):
     for champ in CHAMPS_PARAGRAPHE:
         f.merge(format_paragraphe_partiel(champ, getattr(forme, champ)))
     return f
+
+
+def garder_placement(ancien, nouveau):
+    """Ajoute à `nouveau` le saut de page, les lignes vides et la position de `ancien`
+    (un rôle ou un profil ne les efface pas)."""
+    para = lire_paragraphe(ancien)
+    for champ in CHAMPS_PLACEMENT:
+        nouveau.merge(format_paragraphe_partiel(champ, getattr(para, champ)))
+    return nouveau
 
 
 def lire_paragraphe(fmt):

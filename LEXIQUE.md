@@ -78,7 +78,7 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Où appliquer un outil | `app/fenetre.py` | `cibles` : morceaux choisis (+ sélection en cours), sinon sélection ou curseur ; un seul pas d'historique |
 | FORME | Styles en cascade (police + taille sous un Titre) | `app/cascade.py` | `regler`, `enlever`, `heriter`, `cascader` (police et taille hors cascade : celles du profil actif), `lire_cascade`, `titres`, `DialogueCascade`, `ErreurCascade` ; gardé dans les paragraphes (propriétés Qt) donc dans le .msb et l'historique |
 | FORME | Format → « Cascade » | `app/fenetre.py` | `regler_cascade`, `titres_vises` (Ctrl : Titres choisis, sinon tous) ; `appliquer_role` relance `cascader` |
-| FORME | Mode CSS (document <-> CSS) | `app/css.py` | `vers_css`, `lire_css`, `page_depuis_css`, `appliquer`, `ErreurCss`, `PROPRIETES` (CSS -> réglages), `FORMATS_CSS`, `polices_permises` |
+| FORME | Mode CSS (document <-> CSS) | `app/css.py` | `vers_css`, `lire_css`, `page_depuis_css`, `appliquer`, `ErreurCss`, `PROPRIETES` (CSS -> réglages ; `--lignes-avant`, `--lignes-apres`, `--position`), `FORMATS_CSS`, `POSITIONS_CSS`, `polices_permises` |
 | FORME | Panneau « Mode CSS » | `app/css.py` / `app/fenetre.py` | `PanneauCss` (éditeur, Appliquer, Relire, message) ; Affichage → « Mode CSS » : `action_css`, `basculer_css`, `relire_css`, `maj_css` (appelé par `retenir` et `remettre_etat`), `appliquer_css` |
 | FORME | Tests mode CSS | `tests/test_css.py` | Sans écran, exemple inventé |
 | FORME | Profils utilisateur (données, fichier) | `app/profils.py` | `Profil`, `roles_depart`, `remplir_avec_modele`, `verifier_nom`, `verifier_roles`, `profil_en_dict` / `dict_en_profil`, `lire_profils` / `ecrire_profils`, `fichier_profils` (`profils.json` dans le dossier de l'app, hors dépôt), `ErreurProfil` |
@@ -89,6 +89,11 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Nouvelle page des Titres / Dates d'un modèle | `app/modeles.py` | `appliquer_sauts` (utilisé aussi par les profils) |
 | FORME | Tests profils | `tests/test_profils.py` | Sans écran, exemple inventé, fichier de profils provisoire |
 | FORME | Tests cascade | `tests/test_cascade.py` | Sans écran, exemple inventé |
+| FORME | Lignes vides et position sur la page | `app/position.py` | `preparer` (copie : lignes -> espaces, groupes seuls sur leur page, haut / centre / bas ; `espaceur` : Qt ignore l'espace avant du 1er paragraphe), `groupes`, `hauteur_ligne`, `marques`, `format_retrait_cote`, `lire_retraits` |
+| FORME | Champs lignes vides / position | `app/forme.py` | `lignes_avant`, `lignes_apres`, `position` de `FormeParagraphe` (ajoutés en fin de `CHAMPS_PARAGRAPHE`) ; `POSITIONS`, `LIGNES_MAX`, `RETRAIT_COTE_MAX` ; `garder_placement` (rôle / profil gardent saut, lignes, position) |
+| FORME | Barre « Placement » et Format → « Position sur la page » | `app/fenetre.py` | `creer_barre_placement` (`choix_retrait_gauche`, `choix_retrait_droite`, `choix_lignes_avant`, `choix_lignes_apres`, `choix_position`), `changer_retrait_cote`, `menu_position`, `actions_position` ; marques grises dans `ZoneTexte.paintEvent` |
+| FORME | Lignes vides / position dans l'aperçu, le PDF, l'ODT | `app/page.py` / `app/odt.py` | `imprimer` et `_contenu` appellent `preparer` |
+| FORME | Tests lignes vides et position | `tests/test_position.py` | Sans écran, exemple inventé |
 | FORME | Liste sur des paragraphes séparés | `app/forme.py` | `mettre_blocs_en_liste` |
 | FORME | Tests multisélection | `tests/test_multiselection.py` | Sans écran, exemple inventé |
 | FORME | Tests Annuler / Rétablir | `tests/test_historique.py` | Sans écran, exemple inventé |

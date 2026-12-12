@@ -25,6 +25,9 @@ from app.forme import (
     ESPACE_MAX,
     INTERLIGNE_MAX,
     INTERLIGNE_MIN,
+    LIGNES_MAX,
+    POSITIONS,
+    RETRAIT_COTE_MAX,
     RETRAIT_MAX,
     TAILLE_MAX,
     TAILLE_MIN,
@@ -36,9 +39,11 @@ from app.forme import (
 from app.page import FORMATS, MARGE_MAX
 from app.roles import PX_PAR_CM, ROLES, lire_role
 
-MARGE_ROLE_MAX = 5.0  # cm, marges gauche et droite d'un paragraphe (Citation : 1 cm)
+MARGE_ROLE_MAX = RETRAIT_COTE_MAX  # cm, retraits gauche et droite d'un paragraphe (Citation : 1 cm)
 
 ALIGNEMENTS_CSS = {"gauche": "left", "centre": "center", "droite": "right", "justifie": "justify"}
+POSITIONS_CSS = {"aucune": "none", "haut": "top", "centre": "center", "bas": "bottom"}
+assert set(POSITIONS_CSS) == set(POSITIONS), "Chaque position sur la page doit avoir son nom CSS."
 FORMATS_CSS = {"A4": "A4", "A5": "A5", "Lettre US": "letter", "Livre (13 × 20 cm)": "13cm 20cm"}
 assert set(FORMATS_CSS) == set(FORMATS), "Chaque format de page doit avoir son nom CSS."
 
@@ -57,6 +62,9 @@ PROPRIETES = {
     "break-before": ("paragraphe", ("nouvelle_page",)),
     "margin-left": ("marge", ("gauche",)),
     "margin-right": ("marge", ("droite",)),
+    "--lignes-avant": ("paragraphe", ("lignes_avant",)),
+    "--lignes-apres": ("paragraphe", ("lignes_apres",)),
+    "--position": ("paragraphe", ("position",)),
 }
 PROPRIETES_PAGE = ("size", "margin", "margin-top", "margin-right", "margin-bottom", "margin-left")
 
@@ -68,6 +76,10 @@ ENTETE = (
     "           portrait ou landscape ; marges en cm.\n"
     "   En pt : font-size, margin-top, margin-bottom.\n"
     "   En cm : text-indent, margin-left, margin-right.\n"
+    "   Lignes vides : --lignes-avant, --lignes-apres\n"
+    "           (nombre entier, aucun caractère ajouté).\n"
+    "   --position : none, top, center ou bottom\n"
+    "           (seul sur sa page, en haut, au centre, en bas).\n"
     "   « Appliquer » change tous les paragraphes\n"
     "   du rôle. Le texte de Marie ne change jamais. */\n"
 )
@@ -110,6 +122,10 @@ def valeur_css(propriete, valeurs):
         return f"{_nombre(valeurs[0])}cm"
     if propriete == "break-before":
         return "page" if valeurs[0] else "auto"
+    if propriete in ("--lignes-avant", "--lignes-apres"):
+        return str(valeurs[0])
+    if propriete == "--position":
+        return POSITIONS_CSS[valeurs[0]]
     raise ValueError(f"Propriété inconnue : {propriete}")
 
 
@@ -178,6 +194,10 @@ def valeur_appli(propriete, texte, ligne, polices_permises):
         return (_mesure(texte, "cm", 0, MARGE_ROLE_MAX, False, ligne, propriete),)
     if propriete == "break-before":
         return (_mot(texte, {"page": True, "auto": False}, ligne, propriete),)
+    if propriete in ("--lignes-avant", "--lignes-apres"):
+        return (_mesure(texte, "", 0, LIGNES_MAX, True, ligne, propriete),)
+    if propriete == "--position":
+        return (_mot(texte, {v: k for k, v in POSITIONS_CSS.items()}, ligne, propriete),)
     raise ErreurCss(f"Ligne {ligne} : propriété inconnue « {propriete} ».")
 
 

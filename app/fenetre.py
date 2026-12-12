@@ -59,6 +59,9 @@ from app.forme import (
     INTERLIGNE_MAX,
     INTERLIGNE_MIN,
     INTERLIGNES,
+    LIGNES_MAX,
+    POSITIONS,
+    RETRAIT_COTE_MAX,
     RETRAIT_MAX,
     TAILLE_DEFAUT,
     TAILLE_MAX,
@@ -68,6 +71,7 @@ from app.forme import (
     style_liste,
     format_paragraphe_partiel,
     format_partiel,
+    garder_placement,
     lire_forme,
     lire_paragraphe,
 )
@@ -82,6 +86,7 @@ from app.modeles import MODELES, appliquer_modele, nom_modele
 from app.multiselection import Morceaux, blocs_des_curseurs, surlignages
 from app.page import DialogueMiseEnPage, MiseEnPage, montrer_apercu
 from app.odt import EXTENSION_ODT, ErreurOdt, exporter_odt, nom_odt
+from app.position import format_retrait_cote, lire_retraits, marques
 from app.pdf import EXTENSION_PDF, ErreurPdf, exporter_pdf, nom_pdf
 from app.profils import (
     DialogueProfils, ErreurProfil, appliquer_profil, ecrire_profils, fichier_profils, lire_profils, profil_du_travail,
@@ -168,10 +173,15 @@ class ZoneTexte(QTextEdit):
         largeur = self.viewport().width()
         bloc = doc.begin()
         while bloc.isValid():
+            y = int(mise_en_page.blockBoundingRect(bloc).top()) - decalage + 1
             if bloc.blockFormat().pageBreakPolicy() & QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore:
-                y = int(mise_en_page.blockBoundingRect(bloc).top()) - decalage + 1
                 peintre.drawLine(0, y, largeur, y)
                 peintre.drawText(largeur - 90, y + 10, "Nouvelle page")
+            # Lignes vides, position sur la page : marque seulement (l'espace se voit à l'aperçu).
+            vues = marques(bloc.blockFormat())
+            if vues:
+                texte = " · ".join(vues)
+                peintre.drawText(largeur - 20 - peintre.fontMetrics().horizontalAdvance(texte), y + 22, texte)
             bloc = bloc.next()
         peintre.end()
 
@@ -253,6 +263,7 @@ class Fenetre(QMainWindow):
 
         self.barre_police = self.creer_barre_police()
         self.barre_paragraphe = self.creer_barre_paragraphe()
+        self.barre_placement = self.creer_barre_placement()
 
         self.zone = ZoneTexte()
         self.zone.setReadOnly(True)
@@ -266,6 +277,7 @@ class Fenetre(QMainWindow):
         plan.addWidget(self.ligne_infos)
         plan.addWidget(self.barre_police)
         plan.addWidget(self.barre_paragraphe)
+        plan.addWidget(self.barre_placement)
         plan.addWidget(self.zone)
 
         centre = QWidget()
@@ -288,6 +300,7 @@ class Fenetre(QMainWindow):
     def activer_barres(self, actif):
         self.barre_police.setEnabled(actif)
         self.barre_paragraphe.setEnabled(actif)
+        self.barre_placement.setEnabled(actif)
         for action in (
             self.action_apercu,
             self.action_pdf,
@@ -302,6 +315,7 @@ class Fenetre(QMainWindow):
         if not actif:
             self.panneau_css.hide()
         self.menu_modele.setEnabled(actif)
+        self.menu_position.setEnabled(actif)
 
     # ---------- Menus et barre d'icônes ----------
 
@@ -416,6 +430,18 @@ class Fenetre(QMainWindow):
             action.setToolTip("Règle d'un coup la page et les paragraphes (texte inchangé)")
             action.triggered.connect(lambda _=False, c=cle: self.appliquer_modele(c))
             self.actions_modele[cle] = action
+        self.menu_position = forme.addMenu("Position sur la page")
+        self.menu_position.setToolTipsVisible(True)
+        groupe_position = QActionGroup(self)
+        self.actions_position = {}
+        for cle, nom in POSITIONS.items():
+            action = self.menu_position.addAction(nom)
+            action.setCheckable(True)
+            action.setToolTip("Seul sur sa page ; plusieurs paragraphes qui se suivent restent ensemble")
+            groupe_position.addAction(action)
+            action.triggered.connect(lambda _=False, c=cle: self.changer_paragraphe("position", c))
+            self.actions_position[cle] = action
+        self.actions_position["aucune"].setChecked(True)
         forme.addAction(self.action_cascade)
         forme.addSeparator()
         forme.addAction(self.action_appliquer_profil)
@@ -480,6 +506,43 @@ class Fenetre(QMainWindow):
 
     # ---------- Barre Paragraphe ----------
 
+    def creer_barre_placement(self):
+        """Barre « Placement » : retraits gauche / droite, lignes vides, position sur la page."""
+        barre = QToolBar("Placement")
+        barre.addWidget(QLabel(" Retrait du paragraphe "))
+        self.choix_retrait_gauche = ChampDecimal(0, RETRAIT_COTE_MAX, 0.1, 2, " cm", "Retrait gauche de tout le paragraphe")
+        self.choix_retrait_droite = ChampDecimal(0, RETRAIT_COTE_MAX, 0.1, 2, " cm", "Retrait droite de tout le paragraphe")
+        for boite, nom, cote in (
+            (self.choix_retrait_gauche, " Gauche ", "gauche"),
+            (self.choix_retrait_droite, " Droite ", "droite"),
+        ):
+            boite.valueChanged.connect(lambda v, c=cote: self.changer_retrait_cote(c, v))
+            barre.addWidget(QLabel(nom))
+            barre.addWidget(boite)
+
+        barre.addSeparator()
+        self.choix_lignes_avant = ChampEntier(0, LIGNES_MAX, "", "Lignes vides avant le paragraphe (aucun caractère ajouté)")
+        self.choix_lignes_apres = ChampEntier(0, LIGNES_MAX, "", "Lignes vides après le paragraphe (aucun caractère ajouté)")
+        for boite, nom, champ in (
+            (self.choix_lignes_avant, " Lignes vides avant ", "lignes_avant"),
+            (self.choix_lignes_apres, " après ", "lignes_apres"),
+        ):
+            boite.valueChanged.connect(lambda v, c=champ: self.changer_paragraphe(c, v))
+            barre.addWidget(QLabel(nom))
+            barre.addWidget(boite)
+
+        barre.addSeparator()
+        barre.addWidget(QLabel(" Position sur la page "))
+        self.choix_position = QComboBox()
+        self.choix_position.setToolTip("Seul sur sa page ; plusieurs paragraphes qui se suivent restent ensemble")
+        for cle, nom in POSITIONS.items():
+            self.choix_position.addItem(nom, cle)
+        self.choix_position.activated.connect(
+            lambda i: self.changer_paragraphe("position", self.choix_position.itemData(i))
+        )
+        barre.addWidget(self.choix_position)
+        return barre
+
     def creer_barre_paragraphe(self):
         barre = QToolBar("Paragraphe")
 
@@ -535,7 +598,6 @@ class Fenetre(QMainWindow):
         self.choix_retrait = ChampDecimal(0, RETRAIT_MAX, 0.1, 2, " cm", "Retrait de la première ligne")
         self.choix_retrait.valueChanged.connect(lambda v: self.changer_paragraphe("retrait", v))
         barre.addWidget(self.choix_retrait)
-
         barre.addSeparator()
         self.action_nouvelle_page = QAction("Nouvelle page", self)
         self.action_nouvelle_page.setToolTip("Commencer ce paragraphe sur une nouvelle page (re-cliquer pour enlever)")
@@ -568,6 +630,16 @@ class Fenetre(QMainWindow):
         self.zone.viewport().update()
         self.retenir(avant)
 
+    def changer_retrait_cote(self, cote, cm):
+        """Retrait gauche ou droite de tout le paragraphe (paragraphes touchés par la sélection)."""
+        if not self.texte_charge or self.maj_barres:
+            return
+        avant = self.etat_actuel()
+        fmt = format_retrait_cote(cote, cm)
+        for curseur in self.cibles():
+            curseur.mergeBlockFormat(fmt)
+        self.retenir(avant)
+
     def appliquer_role(self, cle):
         """Donne un rôle aux paragraphes entiers touchés par la sélection."""
         if not self.texte_charge or self.maj_barres:
@@ -576,10 +648,10 @@ class Fenetre(QMainWindow):
         for bloc in blocs_des_curseurs(self.cibles()):
             c = QTextCursor(bloc)
             cascade = lire_cascade(bloc)  # un Titre qui reste Titre garde sa cascade
-            garde = lire_paragraphe(bloc.blockFormat()).nouvelle_page  # le rôle garde le saut de page
-            liste = bloc.textList()  # ... et la liste
-            fmt = format_bloc_role(cle, self.reglages_roles())
-            fmt.merge(format_paragraphe_partiel("nouvelle_page", garde))
+            ancien = bloc.blockFormat()
+            liste = bloc.textList()  # le rôle garde la liste
+            # ... et le saut de page, les lignes vides, la position sur la page
+            fmt = garder_placement(ancien, format_bloc_role(cle, self.reglages_roles()))
             if liste is not None:
                 fmt.setObjectIndex(liste.objectIndex())
             c.setBlockFormat(fmt)
@@ -670,6 +742,13 @@ class Fenetre(QMainWindow):
             self.choix_avant.setValue(para.espace_avant)
             self.choix_apres.setValue(para.espace_apres)
             self.choix_retrait.setValue(para.retrait)
+            gauche, droite = lire_retraits(self.zone.textCursor().blockFormat())
+            self.choix_retrait_gauche.setValue(gauche)
+            self.choix_retrait_droite.setValue(droite)
+            self.choix_lignes_avant.setValue(para.lignes_avant)
+            self.choix_lignes_apres.setValue(para.lignes_apres)
+            self.actions_position[para.position].setChecked(True)
+            self.choix_position.setCurrentIndex(self.choix_position.findData(para.position))
             self.action_nouvelle_page.setChecked(para.nouvelle_page)
             style = style_liste(self.zone.textCursor().block())
             for cle, action in self.actions_liste.items():

@@ -17,6 +17,7 @@ from PySide6.QtCore import QSizeF, Qt
 from PySide6.QtGui import QFont, QGuiApplication, QPageLayout, QTextBlockFormat, QTextFormat, QTextListFormat
 
 from app.page import COLONNES_MAX, FORMATS, POSITIONS_NUMERO, STYLES_NUMERO, TAILLE_ENTETE, imprimante
+from app.position import preparer
 from app.roles import lire_role
 from app.sommaire import PLACES_SOMMAIRE, RETRAIT_SOUS_TITRE, TITRE_SOMMAIRE, entrees, page_du_bloc
 
@@ -399,6 +400,9 @@ def _styles_listes(document):
 
 
 def _contenu(document, mp):
+    # Lignes vides et position sur la page : calculées comme à l'aperçu, sur une copie.
+    document = _pages_qt(document, mp)
+    preparer(document, document.pageSize().height(), espaceur=False)
     styles = _Styles()
     elements = _corps(document, mp, styles)
     listes = _styles_listes(document)
