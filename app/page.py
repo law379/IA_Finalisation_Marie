@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.champs import ChampDecimal, ChampEntier
+from app.position import preparer
 from app.sommaire import PLACES_SOMMAIRE, ajouter_sommaire
 
 # nom affiché : (largeur, hauteur) en cm, en portrait
@@ -143,6 +144,33 @@ def decalage_miroir_cm(mp, n):
     return mp.droite - mp.gauche
 
 
+def marge_cote_qt(mp):
+    """Marges gauche et droite données à Qt (cm).
+
+    En miroir, le texte des pages paires glisse vers la gauche : Qt reçoit la plus petite
+    des deux marges des deux côtés, sinon l'aperçu grise le texte qui passe dans sa marge.
+    Le vrai placement est fait dans `imprimer`.
+    """
+    if mp.miroir:
+        m = min(mp.gauche, mp.droite)
+        return m, m
+    return mp.gauche, mp.droite
+
+
+def zone_texte_cm(mp):
+    """(largeur, hauteur) de la zone de texte en cm. ValueError si les marges sont trop grandes."""
+    if mp.format not in FORMATS:
+        raise ValueError(f"Format de page inconnu : {mp.format}")
+    largeur, hauteur = FORMATS[mp.format]
+    if mp.paysage:
+        largeur, hauteur = hauteur, largeur
+    largeur -= mp.gauche + mp.droite
+    hauteur -= mp.haut + mp.bas
+    if largeur <= 0 or hauteur <= 0:
+        raise ValueError("Mise en page refusée : marges trop grandes pour ce format.")
+    return largeur, hauteur
+
+
 def mise_en_page_qt(mp):
     """QPageLayout de Qt à partir d'une MiseEnPage."""
     if mp.format not in FORMATS:
@@ -150,7 +178,8 @@ def mise_en_page_qt(mp):
     largeur, hauteur = FORMATS[mp.format]
     taille = QPageSize(QSizeF(largeur * 10, hauteur * 10), QPageSize.Unit.Millimeter, mp.format)
     orientation = QPageLayout.Orientation.Landscape if mp.paysage else QPageLayout.Orientation.Portrait
-    marges = QMarginsF(mp.gauche * 10, mp.haut * 10, mp.droite * 10, mp.bas * 10)
+    gauche, droite = marge_cote_qt(mp)
+    marges = QMarginsF(gauche * 10, mp.haut * 10, droite * 10, mp.bas * 10)
     return QPageLayout(taille, orientation, marges, QPageLayout.Unit.Millimeter)
 
 
@@ -162,7 +191,14 @@ def imprimante(mp):
     zone = p.pageLayout().paintRect(QPageLayout.Unit.Millimeter)
     if zone.width() <= 0 or zone.height() <= 0:
         raise ValueError("Mise en page refusée : marges trop grandes pour ce format.")
+    zone_texte_cm(mp)  # même refus si la zone de texte (marges vraies) est vide
     return p
+
+
+def taille_page_doc(mp, dpi):
+    """Taille d'une page de texte pour le document Qt (px à `dpi`)."""
+    largeur, hauteur = zone_texte_cm(mp)
+    return QSizeF(largeur / 2.54 * dpi, hauteur / 2.54 * dpi)
 
 
 def imprimer(document, imp, mp):
@@ -175,10 +211,10 @@ def imprimer(document, imp, mp):
     # Un saut de page sur le tout premier paragraphe donne une page 1 vide (couverture) : voulu.
     ecran = QGuiApplication.primaryScreen()
     dpi = ecran.logicalDotsPerInch() if ecran else 96
-    zone = imp.pageLayout().paintRect(QPageLayout.Unit.Inch)
-    page_doc = QSizeF(zone.width() * dpi, zone.height() * dpi)
+    page_doc = taille_page_doc(mp, dpi)
     copie.setPageSize(page_doc)
     ajouter_sommaire(copie, mp.sommaire, mp.sommaire_titres_seuls, copie.defaultFont().family())
+    preparer(copie, page_doc.height())  # lignes vides, position verticale
     total = copie.pageCount()
 
     sx = imp.logicalDpiX() / dpi
@@ -198,7 +234,9 @@ def imprimer(document, imp, mp):
             if n > 1:
                 imp.newPage()
             peintre.save()
-            peintre.translate(QPointF(decalage_miroir_cm(mp, n) / 2.54 * imp.logicalDpiX(), 0))
+            # Qt dessine à partir de sa marge gauche (`marge_cote_qt`) : on va jusqu'à la vraie marge.
+            decalage = mp.gauche - marge_cote_qt(mp)[0] + decalage_miroir_cm(mp, n)
+            peintre.translate(QPointF(decalage / 2.54 * imp.logicalDpiX(), 0))
             # Le texte de la page n
             peintre.save()
             peintre.scale(sx, sy)

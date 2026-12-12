@@ -29,7 +29,7 @@ py -m pip install pyinstaller ; py -m PyInstaller --onefile --windowed --name "F
 
 - **Fichier** : Entrée (fichiers de Marie), Ouvrir (Ctrl+O), Enregistrer (Ctrl+S), Dossier de sortie, Écrire en PDF, Écrire en ODT, Écrire (sortie préférée, Ctrl+E), Profils, Profil actif, Annuler le travail, Quitter (Ctrl+Q).
 - **Édition** : ↶ Annuler (Ctrl+Z), ↷ Rétablir (Ctrl+Y).
-- **Format** : Mise en page, Modèle, Cascade, Appliquer le profil actif.
+- **Format** : Mise en page, Modèle, Position verticale, Cascade, Appliquer le profil actif.
 - **Affichage** : Aperçu, Mode CSS.
 - **Aide** : À propos (auteur law379, licence).
 - Petite barre d'icônes sous les menus : Entrée, Ouvrir, Enregistrer, ↶, ↷, Aperçu, PDF, ODT.
@@ -52,7 +52,7 @@ py -m pip install pyinstaller ; py -m PyInstaller --onefile --windowed --name "F
 
 - Affichage → « Mode CSS » : un panneau s'ouvre à droite avec les réglages actuels écrits en CSS.
 - Une règle par rôle (`titre`, `sous_titre`, `paragraphe`, `citation`, `date`, `signature`) et `@page`.
-- Propriétés : `font-family`, `font-size` (pt), `font-weight`, `font-style`, `text-decoration`, `text-align`, `line-height`, `margin-top` / `margin-bottom` (pt), `text-indent` / `margin-left` / `margin-right` (cm), `break-before`. `@page` : `size` (A4, A5, letter, 13cm 20cm ; portrait ou landscape), `margin` (cm).
+- Propriétés : `font-family`, `font-size` (pt), `font-weight`, `font-style`, `text-decoration`, `text-align`, `line-height`, `margin-top` / `margin-bottom` (pt), `text-indent` / `margin-left` / `margin-right` (cm), `break-before`, `--lignes-avant` / `--lignes-apres` (nombre entier), `--position` (`none`, `top`, `center`, `bottom`). `@page` : `size` (A4, A5, letter, 13cm 20cm ; portrait ou landscape), `margin` (cm).
 - « Appliquer » : change tous les paragraphes du rôle, en un seul pas d'Annuler. Une erreur indique sa ligne et rien n'est appliqué.
 - Un réglage fait avec les menus apparaît aussitôt dans le CSS. « Relire » remet le CSS des réglages actuels.
 - Exemple :
@@ -61,6 +61,18 @@ py -m pip install pyinstaller ; py -m PyInstaller --onefile --windowed --name "F
 titre { font-family: Georgia; font-size: 22pt; text-align: center; }
 @page { size: A5 portrait; margin: 2cm; }
 ```
+
+## Lignes vides et position verticale
+
+- Barre « Placement » (sous la barre Paragraphe) :
+  - Retrait du paragraphe, gauche et droite (cm) : décale tout le paragraphe à l'horizontale.
+  - Lignes vides avant / après : espace réservé, en lignes de ce paragraphe. Aucun caractère n'est ajouté au texte de Marie.
+  - Position verticale : aucune, en haut, au centre, en bas.
+- Position : le paragraphe va seul sur sa page. Plusieurs paragraphes qui se suivent avec la même position restent ensemble (ex. titre + sous-titre au centre). Gauche / centre / droite : l'alignement.
+- Aussi dans Format → « Position verticale ».
+- Dans le texte, une petite marque grise le rappelle (ex. « Au centre de la page », « 3 lignes vides avant ») ; l'espace réel se voit à l'aperçu.
+- Tout reste dans les marges : en-tête, pied de page et numéros ne bougent pas. Un groupe plus haut qu'une page commence en haut.
+- Pris en compte : aperçu, PDF, ODT, `.msb`, Annuler / Rétablir, mode CSS. Un rôle ou un profil appliqué ensuite ne les efface pas.
 
 ## Sauvegarder le travail
 

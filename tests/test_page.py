@@ -17,7 +17,7 @@ from PySide6.QtPrintSupport import QPrinter, QPrintPreviewWidget
 from PySide6.QtWidgets import QApplication
 
 from app.fenetre import Fenetre
-from app.page import DialogueMiseEnPage, MiseEnPage, decalage_miroir_cm, elements_de_page, imprimante, imprimer, mise_en_page_qt, preparer_apercu
+from app.page import DialogueMiseEnPage, MiseEnPage, decalage_miroir_cm, elements_de_page, imprimante, imprimer, mise_en_page_qt, preparer_apercu, taille_page_doc, zone_texte_cm
 
 TEXTE = "contenue\n[S0001]\nChapitre un\n\n[S0002]\nIl pleuvait.\n\n[S0003]\nChapitre deux\n"
 ORDRE = (
@@ -166,6 +166,23 @@ class TestPage(unittest.TestCase):
         self.assertEqual(decalage_miroir_cm(mp, 2), -1)
         self.assertEqual(decalage_miroir_cm(mp, 3), 0)
         self.assertEqual(decalage_miroir_cm(MiseEnPage(gauche=3, droite=2), 2), 0)
+
+    def test_miroir_texte_jamais_dans_la_marge_de_qt(self):
+        # Pages paires : le texte glisse vers la gauche. Qt reçoit la plus petite marge des deux côtés,
+        # sinon l'aperçu grise les premières lettres (texte dessiné dans sa marge).
+        mp = MiseEnPage(format="A5", gauche=4, droite=1, miroir=True)
+        marges = mise_en_page_qt(mp).margins(QPageLayout.Unit.Millimeter)
+        self.assertAlmostEqual(marges.left(), 10, places=3)
+        self.assertAlmostEqual(marges.right(), 10, places=3)
+        largeur, _ = zone_texte_cm(mp)
+        self.assertAlmostEqual(largeur, 14.8 - 5, places=6)  # zone de texte : vraies marges
+        self.assertAlmostEqual(taille_page_doc(mp, 96).width(), 9.8 / 2.54 * 96, places=3)
+        sans = mise_en_page_qt(MiseEnPage(gauche=4, droite=1)).margins(QPageLayout.Unit.Millimeter)
+        self.assertAlmostEqual(sans.left(), 40, places=3)  # sans miroir : inchangé
+
+    def test_marges_vraies_trop_grandes_en_miroir(self):
+        with self.assertRaises(ValueError):
+            imprimante(MiseEnPage(format="A5", gauche=10, droite=5, miroir=True))
 
     def test_dialogue_miroir(self):
         d = DialogueMiseEnPage(self.f, MiseEnPage())

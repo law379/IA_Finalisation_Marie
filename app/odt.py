@@ -16,7 +16,8 @@ from xml.sax.saxutils import escape, quoteattr
 from PySide6.QtCore import QSizeF, Qt
 from PySide6.QtGui import QFont, QGuiApplication, QPageLayout, QTextBlockFormat, QTextFormat, QTextListFormat
 
-from app.page import COLONNES_MAX, FORMATS, POSITIONS_NUMERO, STYLES_NUMERO, TAILLE_ENTETE, imprimante
+from app.page import COLONNES_MAX, FORMATS, POSITIONS_NUMERO, STYLES_NUMERO, TAILLE_ENTETE, imprimante, taille_page_doc
+from app.position import preparer
 from app.roles import lire_role
 from app.sommaire import PLACES_SOMMAIRE, RETRAIT_SOUS_TITRE, TITRE_SOMMAIRE, entrees, page_du_bloc
 
@@ -240,13 +241,12 @@ def _fragments(bloc):
 
 def _pages_qt(document, mp):
     """Copie mise en pages comme l'aperçu (pour placer la table des matières). Lève ValueError."""
-    imp = imprimante(mp)
+    imprimante(mp)  # même refus que l'aperçu
     copie = document.clone()
     copie.setDocumentMargin(0)
     ecran = QGuiApplication.primaryScreen()
     dpi = ecran.logicalDotsPerInch() if ecran else 96
-    zone = imp.pageLayout().paintRect(QPageLayout.Unit.Inch)
-    copie.setPageSize(QSizeF(zone.width() * dpi, zone.height() * dpi))
+    copie.setPageSize(taille_page_doc(mp, dpi))
     return copie
 
 
@@ -399,6 +399,9 @@ def _styles_listes(document):
 
 
 def _contenu(document, mp):
+    # Lignes vides et position verticale : calculées comme à l'aperçu, sur une copie.
+    document = _pages_qt(document, mp)
+    preparer(document, document.pageSize().height(), espaceur=False)
     styles = _Styles()
     elements = _corps(document, mp, styles)
     listes = _styles_listes(document)
