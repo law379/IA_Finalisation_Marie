@@ -60,7 +60,8 @@ Mettre à jour après chaque travail. Une ligne par élément.
 | FORME | Rôles du bloc (réglages de départ) | `app/roles.py` | `ROLES`, `format_bloc_role`, `format_texte_role`, `lire_role` |
 | FORME | Mise en page (format, orientation, marges) | `app/page.py` | `MiseEnPage`, `DialogueMiseEnPage`, `mise_en_page_qt` |
 | FORME | Aperçu des vraies pages | `app/page.py` | `preparer_apercu` (grand, agrandissable), `montrer_apercu`, `imprimer` (dessine page par page, sans marges ni numéros ajoutés par Qt) |
-| FORME | Marges en miroir (livre) | `app/page.py` | Champ `miroir` de `MiseEnPage`, `decalage_miroir_cm` ; aperçu en vis-à-vis si miroir |
+| FORME | Marges en miroir (livre) | `app/page.py` | Champ `miroir` de `MiseEnPage`, `decalage_miroir_cm` ; aperçu en vis-à-vis si miroir ; `marge_cote_qt` (Qt reçoit la plus petite marge des deux côtés, sinon lettres grisées à l'aperçu sur les pages paires) |
+| FORME | Taille de la zone de texte | `app/page.py` | `zone_texte_cm`, `taille_page_doc` (vraies marges ; aperçu, PDF, ODT) |
 | FORME | Table des matières | `app/sommaire.py` | `ajouter_sommaire`, `entrees`, `page_du_bloc` ; faite sur une copie, seulement à l'aperçu, recalculée à chaque fois |
 | FORME | Réglage table des matières | `app/page.py` | Champs `sommaire` (aucun / debut / apres_premiere) et `sommaire_titres_seuls` de `MiseEnPage` ; groupe « Table des matières » dans `DialogueMiseEnPage` |
 | FORME | Découpe des pages à l'aperçu | `app/page.py` | `imprimer` : zone de chaque page réduite de 1 px (évite le texte caché en double) |

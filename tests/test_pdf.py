@@ -82,11 +82,14 @@ def texte_du_pdf(chemin):
     objets = {int(n): corps for n, corps in re.findall(rb"(?m)^(\d+) 0 obj(.*?)endobj", brut, re.S)}
 
     def flux(corps):
-        m = re.search(rb"stream\r?\n(.*?)\r?\nendstream", corps, re.S)
+        # Fin de ligne avant « endstream » gardée : des données compressées peuvent finir par \r ou \n.
+        m = re.search(rb"stream\r?\n(.*?)endstream", corps, re.S)
         if not m:
             return b""
         donnees = m.group(1)
-        return zlib.decompress(donnees) if b"/FlateDecode" in corps.split(b"stream")[0] else donnees
+        if b"/FlateDecode" in corps.split(b"stream")[0]:
+            return zlib.decompressobj().decompress(donnees)  # ignore la fin de ligne en trop
+        return donnees.rstrip(b"\r\n")
 
     tables = {}
     for n, corps in objets.items():
